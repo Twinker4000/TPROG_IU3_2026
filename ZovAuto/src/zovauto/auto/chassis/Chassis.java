@@ -1,0 +1,138 @@
+package zovauto.auto.chassis;
+
+import zovauto.auto.component.Component;
+import zovauto.auto.engine.Engine;
+import zovauto.auto.suspension.Suspension;
+import zovauto.auto.utils.ChassisClass;
+import zovauto.auto.utils.ComponentGrade;
+import zovauto.auto.utils.EngineModel;
+import zovauto.auto.utils.SuspensionModel;
+
+import java.util.Random;
+import java.util.Set;
+
+public class Chassis extends Component {
+    private ChassisClass chassisClass;      // LIGHTWEIGHT, BALANCED, HEAVY_DUTY
+    private Set<EngineModel> supportedEngineTypes;
+    private double maxEngineWeight;         // Максимальная масса двигателя
+    private double baseHandling;            // Базовая управляемость
+    private double safety;                  // Безопасность
+    private double rigidity;  	            // жёсткость (влияет на совместимость с подвеской)
+
+    @Override
+    public String getType() {
+        return "Chassis";
+    }
+
+    public Chassis(ComponentGrade grade, ChassisClass chassisClass, Random random) {
+        super(grade);
+        this.chassisClass = chassisClass;
+        generateChassisParams(random);
+    }
+
+
+
+    private void generateChassisParams(Random random){
+        // Базовые диапазоны зависят от класса шасси
+        switch (chassisClass) {
+            case LIGHTWEIGHT:
+                // Лёгкое шасси: низкий вес двигателя, высокая управляемость, низкая безопасность
+                maxEngineWeight = random.nextDouble(100, 130) * getGradeFactor();
+                baseHandling = random.nextDouble(70, 90) * getGradeFactor();
+                safety = random.nextDouble(40, 60) * getGradeFactor();
+                rigidity = random.nextDouble(40, 65) * getGradeFactor();
+                supportedEngineTypes = Set.of(EngineModel.ATMOSPHERIC);
+                break;
+
+            case BALANCED:
+                // Сбалансированное: средние показатели
+                maxEngineWeight = random.nextDouble(120, 150) * getGradeFactor();
+                baseHandling = random.nextDouble(60, 80) * getGradeFactor();
+                safety = random.nextDouble(60, 80) * getGradeFactor();
+                rigidity = random.nextDouble(60, 80) * getGradeFactor();
+                supportedEngineTypes = Set.of(EngineModel.ATMOSPHERIC, EngineModel.TURBOCHARGED);
+                break;
+
+            case HEAVY_DUTY:
+                // Тяжёлое: высокий вес двигателя, низкая управляемость, высокая безопасность
+                maxEngineWeight = random.nextDouble(140, 180) * getGradeFactor();
+                baseHandling = random.nextDouble(50, 70) * getGradeFactor();
+                safety = random.nextDouble(80, 100) * getGradeFactor();
+                rigidity = random.nextDouble(75, 95) * getGradeFactor();
+                supportedEngineTypes = Set.of(EngineModel.ATMOSPHERIC, EngineModel.TURBOCHARGED, EngineModel.HYBRID);
+                break;
+        }
+        double basePrice = switch(chassisClass) {
+            case LIGHTWEIGHT -> 100_000;
+            case BALANCED -> 150_000;
+            case HEAVY_DUTY -> 200_000;
+        };
+
+        price = basePrice * random.nextDouble(0.8, 1.2) * getGradeFactor();
+
+    }
+
+    @Override
+    public String toString(){
+        return getChassisClassStr()+ " " + getGradeStr() + " Chassis " + getWear() + "% " + getPrice() + "$";
+    }
+
+    public String getChassisClassStr(){
+        return switch(chassisClass) {
+            case LIGHTWEIGHT -> "Lightweight";
+            case BALANCED -> "Balanced";
+            case HEAVY_DUTY -> "Heavy-duty";
+        };
+    }
+
+    public boolean canAccommodateEngine(Engine engine) {
+        return (engine.getWeight() <= maxEngineWeight) && supportedEngineTypes.contains(engine.getEngineModel());
+    }
+
+    public double getRigidity() {
+        return rigidity;
+    }
+
+    public double getWeight() {
+        // Вес зависит от safety и rigidity
+        return 50 + safety * 0.5 + rigidity * 0.3;
+    }
+
+    public String canAcceptEngine(Engine engine) {
+        if (engine.getWeight() > maxEngineWeight) {
+            return String.format("Двигатель %.1f кг превышает допустимую массу %.1f кг",
+                    engine.getWeight(), maxEngineWeight);
+        }
+        if (!supportedEngineTypes.contains(engine.getEngineModel())) {
+            return String.format("Каркас не поддерживает двигатели типа %s", engine.getEngineModel());
+        }
+        return "OK";
+    }
+    public String canAcceptSuspension(Suspension suspension) {
+        switch (chassisClass) {
+            case LIGHTWEIGHT:
+                if (suspension.getSuspensionModel() == SuspensionModel.STIFF) {
+                    return "Лёгкий каркас не выдержит жёсткую подвеску";
+                }
+                break;
+            case HEAVY_DUTY:
+                if (suspension.getSuspensionModel() == SuspensionModel.SOFT) {
+                    return "Усиленный каркас требует средней или жёсткой подвески";
+                }
+                break;
+
+            case BALANCED:
+                // Любая подвеска подходит
+                break;
+        }
+
+        // Проверка жёсткости
+        if (suspension.getSuspensionModel() == SuspensionModel.STIFF && rigidity < 70) {
+            return "Жёсткая подвеска требует каркас с жёсткостью ≥ 70";
+        }
+
+        return "OK";
+    }
+
+}
+
