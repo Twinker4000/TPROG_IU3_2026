@@ -50,6 +50,8 @@ void main() {
 
  */
 
+
+/*
 import zovauto.auto.CarAssembler;
 import zovauto.auto.component.*;
 import zovauto.auto.utils.*;
@@ -176,4 +178,15 @@ static Company createBotCompany(String name) {
         }
     }
     return bot;
+}
+
+*/
+
+
+
+import zovauto.game.GameMenu;
+
+void main() {
+    GameMenu game = new GameMenu();
+    game.start();
 }

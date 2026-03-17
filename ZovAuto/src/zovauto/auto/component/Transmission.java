@@ -23,11 +23,11 @@ public class Transmission extends Component {
         if (gearCount <= 6) {
             // Мало передач: высокий coefficient, низкий acceleration bonus
             coefficient = random.nextDouble(0.85, 0.95) * getGradeFactor();
-            maxTorqueRating = random.nextDouble(500, 700) * getGradeFactor();
+            maxTorqueRating = random.nextDouble(500, 800) * getGradeFactor();
         } else {
             // Много передач: ниже coefficient, высокий acceleration bonus
             coefficient = random.nextDouble(0.75, 0.88) * getGradeFactor();
-            maxTorqueRating = random.nextDouble(700, 950) * getGradeFactor();
+            maxTorqueRating = random.nextDouble(800, 1100) * getGradeFactor();
         }
 
         // Цена зависит от количества передач и рейтинга крутящего момента

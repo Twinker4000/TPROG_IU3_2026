@@ -192,4 +192,31 @@ public class CarAssembler {
         return engine.getWeight() + chassis.getWeight() + suspension.getWeight()
                 + tires.getWeight() + aerodynamics.getWeight() + 40; // +40 ≈ трансмиссия
     }
+
+
+
+    public boolean hasDestroyedComponents() {
+        if (isIncomplete()) return true;
+        return engine.isDestroyed() || chassis.isDestroyed() || transmission.isDestroyed()
+                || suspension.isDestroyed() || tires.isDestroyed() || aerodynamics.isDestroyed();
+    }
+
+    @Override
+    public String toString() {
+        if (isIncomplete()) return "Болид [неполная сборка]";
+        return String.format("Болид | %s | %s | %s | Износ шин: %d%%",
+                chassis.getChassisClassStr(), engine.getEngineModelStr(),
+                aerodynamics.getAeroProfileStr(), tires.getWear());
+    }
+
+    public String toDetailedString() {
+        if (isIncomplete()) return "Болид [неполная сборка]";
+        return  "  Шасси:        " + chassis + "\n" +
+                "  Двигатель:    " + engine + "\n" +
+                "  КПП:          " + transmission + "\n" +
+                "  Подвеска:     " + suspension + "\n" +
+                "  Шины:         " + tires + "\n" +
+                "  Аэрокомплект: " + aerodynamics + "\n" +
+                "  Общий вес:    " + String.format("%.1f кг", getTotalWeight());
+    }
 }

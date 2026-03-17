@@ -31,6 +31,10 @@ public abstract class Component {
         wear = 0;
     }
 
+    public void setWear(int wear) {
+        this.wear = Math.clamp(wear, 0, 100);
+    }
+
     public void destroy() {
         this.wear = 100;
         this.isDestroyed = true;
