@@ -1,27 +1,26 @@
-package zovauto.auto.suspension;
+package zovauto.auto.component;
 
-import zovauto.auto.component.Component;
 import zovauto.auto.utils.ComponentGrade;
 import zovauto.auto.utils.SuspensionModel;
 
-import java.util.Random;
-
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Suspension extends Component {
     private SuspensionModel suspensionModel;        // SOFT, MEDIUM, STIFF
     private double corneringBonus;       // Бонус к прохождению поворотов
     private double stabilityRating;       // стабильность на прямых
     private double weight;
-//    private List<String> compatibleChassis; // Совместимые шасси
+    //    private List<String> compatibleChassis; // Совместимые шасси
 
-    public Suspension(ComponentGrade grade, SuspensionModel model, Random random) {
+    public Suspension(ComponentGrade grade, SuspensionModel model) {
         super(grade);
         this.suspensionModel = model;
         weight = 25.0;
-        generateSuspensionParams(random);
+        generateSuspensionParams();
     }
 
-    private void generateSuspensionParams(Random random) {
+    private void generateSuspensionParams() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         switch (suspensionModel) {
             case SOFT:
                 // Высокий cornering, низкая stability
@@ -44,9 +43,9 @@ public class Suspension extends Component {
 
         // Цена
         double basePrice = 60_000;
-        price = basePrice * getGradeFactor() * random.nextDouble(1,1.25);
+        setPrice(basePrice * getGradeFactor() * random.nextDouble(1,1.25));
     }
-    
+
     @Override
     public String getType() {
         return "Suspension";
@@ -69,6 +68,11 @@ public class Suspension extends Component {
         return suspensionModel;
     }
     //    public boolean isCompatibleWith(Chassis chassis) {
-//        return compatibleChassis.contains(chassis.getModel());
-//    }
+    //        return compatibleChassis.contains(chassis.getModel());
+    //    }
+
+
+    public double getCorneringBonus() { return corneringBonus; }
+    public double getStabilityRating(){ return stabilityRating; }
+    public double getWeight()         { return weight; }
 }

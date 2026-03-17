@@ -1,10 +1,11 @@
-package zovauto.auto.engine;
+package zovauto.auto.component;
 
-import zovauto.auto.component.Component;
 import zovauto.auto.utils.ComponentGrade;
 import zovauto.auto.utils.EngineModel;
+import zovauto.auto.utils.SuspensionModel;
 
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Engine extends Component {
     private EngineModel model;          // ATMOSPHERIC, TURBOCHARGED, HYBRID
@@ -14,13 +15,14 @@ public class Engine extends Component {
     private double weight;               // Масса двигателя
     private double heatOutput;
 
-    public Engine(ComponentGrade grade, EngineModel model, Random random) {
+    public Engine(ComponentGrade grade, EngineModel model) {
         super(grade);
         this.model = model;
-        generateEngineParams(random);
+        generateEngineParams();
     }
 
-    private void generateEngineParams(Random random) {
+    private void generateEngineParams() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         switch (model) {
             case ATMOSPHERIC:
                 // Легче, меньше мощность
@@ -56,7 +58,7 @@ public class Engine extends Component {
             case TURBOCHARGED -> 350_000;
             case HYBRID -> 500_000;
         };
-        price = basePrice * getGradeFactor() * random.nextDouble(0.8,1.2);
+        setPrice(basePrice * getGradeFactor() * random.nextDouble(0.8,1.2));
     }
 
     @Override
@@ -70,11 +72,7 @@ public class Engine extends Component {
     }
 
     public String getEngineModelStr(){
-        return switch(model) {
-            case ATMOSPHERIC -> "Atmospheric";
-            case TURBOCHARGED -> "TurboCharged";
-            case HYBRID -> "Hybrid";
-        };
+        return model.toString();
     }
 
     public EngineModel getEngineModel(){
@@ -88,4 +86,10 @@ public class Engine extends Component {
     public double getTorque() {
         return torque;
     }
+
+
+    public double getMaxSpeed()    { return maxSpeed; }
+    public double getAcceleration(){ return acceleration; }
+    public double getHeatOutput()  { return heatOutput; }
+
 }

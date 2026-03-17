@@ -5,11 +5,11 @@ import zovauto.auto.utils.ComponentGrade;
 import java.util.UUID;
 
 public abstract class Component {
-    protected String id;             // Идентификатор детали
-    protected double price;          // Цена
-    protected ComponentGrade grade;    // BUDGET, STANDARD, PREMIUM
-    protected int wear;                // Износ (0-100%)
-    protected boolean isDestroyed;     // Статус разрушения
+    private String id;             // Идентификатор детали
+    private double price;          // Цена
+    private ComponentGrade grade;    // BUDGET, STANDARD, PREMIUM
+    private int wear;                // Износ (0-100%)
+    private boolean isDestroyed;     // Статус разрушения
 
     public abstract String getType(); // Абстрактный метод для типа компонента
 
@@ -31,6 +31,15 @@ public abstract class Component {
         wear = 0;
     }
 
+    public void destroy() {
+        this.wear = 100;
+        this.isDestroyed = true;
+    }
+
+    public boolean isDestroyed() {
+        return isDestroyed;
+    }
+
     public String getId() {
         return id;
     }
@@ -39,25 +48,19 @@ public abstract class Component {
         return (int)(price * (1 - wear / 100));
     }
 
+    protected void setPrice(double price){
+        this.price = price;
+    }
+
     public int getWear() {
         return wear;
     }
 
     public double getGradeFactor(){
-//        return switch(grade) {
-//            case BUDGET -> 0.7;
-//            case STANDARD -> 1.0;
-//            case PREMIUM -> 1.5;
-//        };
         return grade.getFactor();
     }
 
     public String getGradeStr() {
-//        return switch(grade) {
-//            case BUDGET -> "Budget";
-//            case STANDARD -> "Standard";
-//            case PREMIUM -> "Premium";
-//        };
-        return grade.getString();
+        return grade.toString();
     }
 }

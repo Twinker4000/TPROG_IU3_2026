@@ -1,17 +1,7 @@
 package zovauto.auto.utils;
 
-import java.util.Random;
-
 public enum ComponentGrade {
     BUDGET, STANDARD, PREMIUM;
-
-    public static ComponentGrade randomGrade(Random random){
-        return switch (random.nextInt(3)){
-            case 1 -> ComponentGrade.STANDARD;
-            case 2 -> ComponentGrade.PREMIUM;
-            default -> ComponentGrade.BUDGET;
-        };
-    }
 
     public double getFactor(){
         return switch(this) {
@@ -21,11 +11,12 @@ public enum ComponentGrade {
         };
     }
 
-    public String getString() {
-        return switch(this) {
-            case BUDGET -> "Budget";
-            case STANDARD -> "Standard";
-            case PREMIUM -> "Premium";
-        };
+    @Override
+    public String toString() {
+        return EnumUtils.toString(this);
+    }
+
+    public static ComponentGrade getRandom() {
+        return EnumUtils.getRandom(ComponentGrade.class);
     }
 }

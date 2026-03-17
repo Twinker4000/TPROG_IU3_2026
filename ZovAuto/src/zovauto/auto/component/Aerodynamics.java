@@ -1,11 +1,10 @@
-package zovauto.auto.aerodynamics;
+package zovauto.auto.component;
 
-import zovauto.auto.chassis.Chassis;
-import zovauto.auto.component.Component;
 import zovauto.auto.utils.AeroProfile;
 import zovauto.auto.utils.ComponentGrade;
 
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Aerodynamics extends Component {
     private double downforce;            // Прижимная сила
@@ -13,13 +12,14 @@ public class Aerodynamics extends Component {
     private AeroProfile aeroProfile;    // LOW_DRAG, BALANCED, HIGH_DOWNFORCE
 
 
-    public Aerodynamics(ComponentGrade grade, AeroProfile profile, Random random) {
+    public Aerodynamics(ComponentGrade grade, AeroProfile profile) {
         super(grade);
         this.aeroProfile = profile;
-        generateAeroParams(random);
+        generateAeroParams();
     }
 
-    private void generateAeroParams(Random random) {
+    private void generateAeroParams() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         switch (aeroProfile) {
             case LOW_DRAG:
                 // Низкая прижимная сила, низкое сопротивление → скоростные трассы
@@ -43,7 +43,8 @@ public class Aerodynamics extends Component {
         // Цена зависит от сложности профиля
         double basePrice = aeroProfile == AeroProfile.LOW_DRAG ? 70_000 :
                 (aeroProfile == AeroProfile.BALANCED ? 90_000 : 120_000);
-        price = basePrice * getGradeFactor() * random.nextDouble(1,1.2);
+
+        setPrice(basePrice * getGradeFactor() * random.nextDouble(1,1.2));
     }
 
     public double getWeight() {
@@ -77,4 +78,8 @@ public class Aerodynamics extends Component {
         }
         return "OK";
     }
+
+    public double getDownforce()       { return downforce; }
+    public double getDragCoefficient() { return dragCoefficient; }
+    public AeroProfile getAeroProfile(){ return aeroProfile; }
 }

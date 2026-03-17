@@ -1,12 +1,11 @@
-package zovauto.auto.tires;
+package zovauto.auto.component;
 
-import zovauto.auto.chassis.Chassis;
-import zovauto.auto.component.Component;
 import zovauto.auto.utils.ComponentGrade;
 import zovauto.auto.utils.TireModel;
 import zovauto.auto.utils.WeatherType;
 
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Tires extends Component {
     private TireModel compound;        // SOFT, MEDIUM, HARD
@@ -15,15 +14,16 @@ public class Tires extends Component {
     private int durability;           // Долговечность
     private double weight;
 
-    public Tires(ComponentGrade grade, TireModel compound, WeatherType weather, Random random) {
+    public Tires(ComponentGrade grade, TireModel compound, WeatherType weather) {
         super(grade);
         this.compound = compound;
         this.optimalWeather = weather;
         weight = 40.0;
-        generateTireParams(random);
+        generateTireParams();
     }
 
-    private void generateTireParams(Random random) {
+    private void generateTireParams() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         // Базовые характеристики по типу компаунда
         switch (compound) {
             case SOFT:
@@ -48,7 +48,8 @@ public class Tires extends Component {
         // Цена за комплект
         double basePrice = (compound == TireModel.SOFT) ? 15_000 :
                 ((compound == TireModel.MEDIUM) ? 12_000 : 10_000);
-        price = basePrice * getGradeFactor() * weatherMultiplier * (1 + random.nextDouble() * 0.15);
+
+        setPrice(basePrice * getGradeFactor() * weatherMultiplier * (1 + random.nextDouble() * 0.15));
     }
 
     @Override
@@ -86,5 +87,11 @@ public class Tires extends Component {
         increaseWear(degradationRate * laps);
     }
 
+
+    public double getGrip()              { return grip; }
+    public int getDurability()           { return durability; }
+    public WeatherType getOptimalWeather(){ return optimalWeather; }
+    public TireModel getCompound()       { return compound; }
+    public double getWeight()            { return weight; }
 }
 

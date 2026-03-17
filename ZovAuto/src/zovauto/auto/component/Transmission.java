@@ -1,22 +1,22 @@
-package zovauto.auto.transmission;
+package zovauto.auto.component;
 
-import zovauto.auto.component.Component;
-import zovauto.auto.engine.Engine;
 import zovauto.auto.utils.ComponentGrade;
 
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Transmission extends Component {
     private double coefficient;            // Коэффициент эффективности
     private double maxTorqueRating;        // максимальный крутящий момент, который выдерживает
     private int gearCount;                 // количество передач (влияет на ускорение vs максимальную скорость)
 
-    public Transmission(ComponentGrade grade, Random random) {
+    public Transmission(ComponentGrade grade) {
         super(grade);
-        generateTransmissionParams(random);
+        generateTransmissionParams();
     }
 
-    private void generateTransmissionParams(Random random) {
+    private void generateTransmissionParams() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         // Количество передач влияет на баланс acceleration vs coefficient
         gearCount = 5 + random.nextInt(4); // 5-8 передач
         // Trade-off: больше передач → лучше acceleration, хуже coefficient
@@ -31,9 +31,9 @@ public class Transmission extends Component {
         }
 
         // Цена зависит от количества передач и рейтинга крутящего момента
-        price = (80_000 + gearCount * 15_000 + maxTorqueRating * 100)
+        setPrice((80_000 + gearCount * 15_000 + maxTorqueRating * 100)
                 * getGradeFactor()
-                * (1 + random.nextDouble() * 0.2);
+                * (1 + random.nextDouble() * 0.2));
     }
 
     @Override
@@ -55,4 +55,7 @@ public class Transmission extends Component {
         return "OK";
     }
 
+
+    public double getCoefficient()  { return coefficient; }
+    public int getGearCount()       { return gearCount; }
 }

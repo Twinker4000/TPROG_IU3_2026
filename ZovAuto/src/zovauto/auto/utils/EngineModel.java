@@ -5,7 +5,11 @@ public enum EngineModel {
 
     @Override
     public String toString() {
-        return super.toString();
+        return EnumUtils.toString(this);
+    }
+
+    public static EngineModel getRandom() {
+        return EnumUtils.getRandom(EngineModel.class);
     }
 }
 

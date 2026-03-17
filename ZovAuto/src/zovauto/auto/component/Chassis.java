@@ -1,8 +1,5 @@
-package zovauto.auto.chassis;
+package zovauto.auto.component;
 
-import zovauto.auto.component.Component;
-import zovauto.auto.engine.Engine;
-import zovauto.auto.suspension.Suspension;
 import zovauto.auto.utils.ChassisClass;
 import zovauto.auto.utils.ComponentGrade;
 import zovauto.auto.utils.EngineModel;
@@ -10,6 +7,7 @@ import zovauto.auto.utils.SuspensionModel;
 
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Chassis extends Component {
     private ChassisClass chassisClass;      // LIGHTWEIGHT, BALANCED, HEAVY_DUTY
@@ -24,15 +22,16 @@ public class Chassis extends Component {
         return "Chassis";
     }
 
-    public Chassis(ComponentGrade grade, ChassisClass chassisClass, Random random) {
+    public Chassis(ComponentGrade grade, ChassisClass chassisClass) {
         super(grade);
         this.chassisClass = chassisClass;
-        generateChassisParams(random);
+        generateChassisParams();
     }
 
 
 
-    private void generateChassisParams(Random random){
+    private void generateChassisParams(){
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         // Базовые диапазоны зависят от класса шасси
         switch (chassisClass) {
             case LIGHTWEIGHT:
@@ -68,7 +67,7 @@ public class Chassis extends Component {
             case HEAVY_DUTY -> 200_000;
         };
 
-        price = basePrice * random.nextDouble(0.8, 1.2) * getGradeFactor();
+        setPrice(basePrice * random.nextDouble(0.8, 1.2) * getGradeFactor());
 
     }
 
@@ -78,11 +77,7 @@ public class Chassis extends Component {
     }
 
     public String getChassisClassStr(){
-        return switch(chassisClass) {
-            case LIGHTWEIGHT -> "Lightweight";
-            case BALANCED -> "Balanced";
-            case HEAVY_DUTY -> "Heavy-duty";
-        };
+        return chassisClass.toString();
     }
 
     public boolean canAccommodateEngine(Engine engine) {
@@ -134,5 +129,9 @@ public class Chassis extends Component {
         return "OK";
     }
 
+
+    public double getBaseHandling() { return baseHandling; }
+    public double getSafety()       { return safety; }
+    public ChassisClass getChassisClass() { return chassisClass; }
 }
 
