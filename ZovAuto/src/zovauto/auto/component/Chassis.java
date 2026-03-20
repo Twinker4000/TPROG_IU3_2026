@@ -133,5 +133,26 @@ public class Chassis extends Component {
     public double getBaseHandling() { return baseHandling; }
     public double getSafety()       { return safety; }
     public ChassisClass getChassisClass() { return chassisClass; }
+
+
+    public String toDetailedString() {
+        String engineTypes = supportedEngineTypes.stream()
+                .map(EngineModel::toString)
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("—");
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("  ╔═ %s %s Шасси ════════════════════════%n", getChassisClassStr(), getGradeStr()));
+        sb.append(String.format("  ║ Макс. масса двиг: %,.1f кг%n", maxEngineWeight));
+        sb.append(String.format("  ║ Управляемость:    %,.1f%n", baseHandling));
+        sb.append(String.format("  ║ Безопасность:     %,.1f%n", safety));
+        sb.append(String.format("  ║ Жёсткость:        %,.1f%n", rigidity));
+        sb.append(String.format("  ║ Масса:            %,.1f кг%n", getWeight()));
+        sb.append(String.format("  ║ Совместимость:    %s%n", engineTypes));
+        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
+        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
+        sb.append(                "  ╚══════════════════════════════════════");
+        return sb.toString();
+    }
 }
 

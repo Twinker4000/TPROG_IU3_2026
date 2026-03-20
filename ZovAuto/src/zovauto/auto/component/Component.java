@@ -13,6 +13,8 @@ public abstract class Component {
 
     public abstract String getType(); // Абстрактный метод для типа компонента
 
+    public abstract String toDetailedString();
+
     public Component(ComponentGrade grade){
         this.id = UUID.randomUUID().toString();
         this.grade = grade;
@@ -49,7 +51,7 @@ public abstract class Component {
     }
 
     public int getPrice() {
-        return (int)(price * (1 - wear / 100));
+        return (int)(price * (1 - (double) wear / 100));
     }
 
     protected void setPrice(double price){

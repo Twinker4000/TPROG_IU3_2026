@@ -12,6 +12,7 @@ import zovauto.person.Engineer;
 import zovauto.person.Pilot;
 import zovauto.race.*;
 
+import java.io.IOException;
 import java.util.*;
 
 public class GameMenu {
@@ -79,7 +80,7 @@ public class GameMenu {
         System.out.println("══════════════════════════════════════════");
     }
 
-    private void processMainMenu(int choice) {
+    private void processMainMenu(int choice){
         switch (choice) {
             case 1  -> handleStartRace();
             case 2  -> handleMarket();
@@ -265,33 +266,57 @@ public class GameMenu {
             return;
         }
 
-        if (market.buy(player, c)) {
-            System.out.printf("Куплено: %s за %d$%n", c, c.getPrice());
-        } else {
-            System.out.printf("Недостаточно средств! Нужно: %d$, есть: %,.0f$%n",
+        // Показываем подробные характеристики
+        System.out.println("\n  Подробная информация:");
+        System.out.println(c.toDetailedString());
+
+        // Проверяем бюджет
+        if (!player.canAfford(c.getPrice())) {
+            System.out.printf("\n  Недостаточно средств! Нужно: %,d$, есть: %,.0f$%n",
                     c.getPrice(), player.getBudget());
+            return;
+        }
+
+        // Подтверждение
+        System.out.printf("\n  Купить за %,d$? Остаток: %,.0f$%n",
+                c.getPrice(), player.getBudget() - c.getPrice());
+        System.out.print("  (1 — да / 0 — нет): ");
+        if (readInt("", 0, 1) == 1) {
+            if (market.buy(player, c)) {
+                System.out.printf("  Куплено: %s%n", c);
+            }
+        } else {
+            System.out.println("  Покупка отменена.");
         }
     }
 
     private void handleSellComponent() {
         List<Component> inv = player.getInventory();
         if (inv.isEmpty()) {
-            System.out.println("Инвентарь пуст! Компоненты в составе болидов не продаются.");
+            System.out.println("  Инвентарь пуст! Компоненты в составе болидов не продаются.");
             return;
         }
 
         System.out.println("\n  Ваш инвентарь (свободные компоненты):");
         displayNumbered(inv);
 
-        int idx = readInt("Номер для продажи (0 — отмена): ", 0, inv.size());
+        int idx = readInt("  Номер для продажи (0 — отмена): ", 0, inv.size());
         if (idx == 0) return;
 
         Component c = inv.get(idx - 1);
+
+        // Показываем подробные характеристики
+        System.out.println();
+        System.out.println(c.toDetailedString());
+
         int sellPrice = (int) (c.getPrice() * 0.7);
-        System.out.printf("Продать %s за %d$ (%d%% от стоимости)? (1-да / 0-нет): ", c.getType(), sellPrice, (int)Market.getSellFactor()*100);
+        System.out.printf("\n  Продажная цена: %,d$ (70%% от %,d$)%n", sellPrice, c.getPrice());
+        System.out.print("  Подтвердить продажу? (1 — да / 0 — нет): ");
         if (readInt("", 0, 1) == 1) {
             int actual = market.sell(player, c);
-            System.out.printf("Продано за %d$%n", actual);
+            System.out.printf("  Продано за %,d$%n", actual);
+        } else {
+            System.out.println("  Продажа отменена.");
         }
     }
 
@@ -301,9 +326,14 @@ public class GameMenu {
         System.out.println("\n─── СБОРКА БОЛИДА ───");
 
         if (player.getEngineers().isEmpty()) {
-            System.out.println("Нужен хотя бы 1 инженер для сборки!");
+            System.out.println("  Нужен хотя бы 1 инженер для сборки!");
             return;
         }
+
+        // Проверяем наличие компонентов каждого типа
+        if (!checkInventoryForAssembly()) return;
+
+        System.out.println("  Выбирайте компоненты по одному.\n");
 
         Chassis ch = selectComponentFromInventory("Выберите шасси:", Chassis.class);
         if (ch == null) return;
@@ -311,11 +341,35 @@ public class GameMenu {
         Engine en = selectComponentFromInventory("Выберите двигатель:", Engine.class);
         if (en == null) return;
 
+        // Предварительная проверка совместимости шасси-двигатель
+        String chassisEngineCheck = ch.canAcceptEngine(en);
+        if (!"OK".equals(chassisEngineCheck)) {
+            System.out.println("\n  ⚠ Предупреждение: " + chassisEngineCheck);
+            System.out.print("  Продолжить выбор? (1 — да / 0 — отмена): ");
+            if (readInt("", 0, 1) == 0) return;
+        }
+
         Transmission tr = selectComponentFromInventory("Выберите трансмиссию:", Transmission.class);
         if (tr == null) return;
 
+        // Предварительная проверка трансмиссия-двигатель
+        String transCheck = tr.canWorkWithEngine(en);
+        if (!"OK".equals(transCheck)) {
+            System.out.println("\n  ⚠ Предупреждение: " + transCheck);
+            System.out.print("  Продолжить выбор? (1 — да / 0 — отмена): ");
+            if (readInt("", 0, 1) == 0) return;
+        }
+
         Suspension su = selectComponentFromInventory("Выберите подвеску:", Suspension.class);
         if (su == null) return;
+
+        // Предварительная проверка шасси-подвеска
+        String suspCheck = ch.canAcceptSuspension(su);
+        if (!"OK".equals(suspCheck)) {
+            System.out.println("\n  ⚠ Предупреждение: " + suspCheck);
+            System.out.print("  Продолжить выбор? (1 — да / 0 — отмена): ");
+            if (readInt("", 0, 1) == 0) return;
+        }
 
         Tires ti = selectComponentFromInventory("Выберите шины:", Tires.class);
         if (ti == null) return;
@@ -323,13 +377,74 @@ public class GameMenu {
         Aerodynamics ae = selectComponentFromInventory("Выберите аэродинамику:", Aerodynamics.class);
         if (ae == null) return;
 
+        // Предварительная проверка аэро-шасси
+        String aeroCheck = ae.checkCompatibilityWithChassis(ch);
+        if (!"OK".equals(aeroCheck)) {
+            System.out.println("\n  ⚠ Предупреждение: " + aeroCheck);
+            System.out.print("  Продолжить сборку? (1 — да / 0 — отмена): ");
+            if (readInt("", 0, 1) == 0) return;
+        }
+
+        // Итоговая сводка перед сборкой
+        printAssemblySummary(ch, en, tr, su, ti, ae);
+
+
         CarAssembler car = player.assembleCar(ch, en, tr, su, ti, ae);
         if (car != null) {
             System.out.println("\n  Болид успешно собран!");
             System.out.println(car.toDetailedString());
         } else {
             System.out.println("\n  Не удалось собрать болид:");
-            player.getLastAssemblyWarnings().forEach(w -> System.out.println("    * " + w));
+            player.getLastAssemblyWarnings().forEach(w -> System.out.println("    ⚠ " + w));
+        }
+    }
+
+    private boolean checkInventoryForAssembly() {
+        String[] types = {"Chassis", "Engine", "Transmission", "Suspension", "Tires", "Aerodynamics"};
+        String[] labels = {"шасси", "двигателей", "трансмиссий", "подвесок", "шин", "аэродинамики"};
+        boolean ready = true;
+
+        for (int i = 0; i < types.length; i++) {
+            List<Component> ofType = player.getComponentsByType(types[i]);
+            if (ofType.isEmpty()) {
+                System.out.printf("  ✗ Нет %s в инвентаре!%n", labels[i]);
+                ready = false;
+            } else {
+                System.out.printf("  ✓ %s: %d шт.%n", labels[i], ofType.size());
+            }
+        }
+
+        if (!ready) {
+            System.out.println("\n  Купите недостающие компоненты на рынке.");
+        }
+        return ready;
+    }
+
+    private void printAssemblySummary(Chassis ch, Engine en, Transmission tr,
+                                      Suspension su, Tires ti, Aerodynamics ae) {
+        // Совместимость
+        System.out.println("\n  ─── Проверка совместимости ───");
+        printCompatCheck("Шасси ↔ Двигатель", ch.canAcceptEngine(en));
+        printCompatCheck("Трансмиссия ↔ Двигатель", tr.canWorkWithEngine(en));
+        printCompatCheck("Шасси ↔ Подвеска", ch.canAcceptSuspension(su));
+        printCompatCheck("Аэро ↔ Шасси", ae.checkCompatibilityWithChassis(ch));
+
+        // Общий вес (примерный)
+        double totalWeight = en.getWeight() + ch.getWeight() + su.getWeight()
+                + ti.getWeight() + ae.getWeight() + 40;
+        System.out.printf("\n  Расчётный вес: %,.1f кг%n", totalWeight);
+
+        // Суммарная стоимость
+        int totalCost = ch.getPrice() + en.getPrice() + tr.getPrice()
+                + su.getPrice() + ti.getPrice() + ae.getPrice();
+        System.out.printf("  Суммарная стоимость: %,d$%n", totalCost);
+    }
+
+    private void printCompatCheck(String pair, String result) {
+        if ("OK".equals(result)) {
+            System.out.printf("    ✓ %s: совместимы%n", pair);
+        } else {
+            System.out.printf("    ✗ %s: %s%n", pair, result);
         }
     }
 
@@ -340,10 +455,27 @@ public class GameMenu {
             System.out.println("  Нет компонентов типа " + clazz.getSimpleName() + " в инвентаре!");
             return null;
         }
+
         System.out.println("\n  " + prompt);
-        displayNumbered(list);
+        for (int i = 0; i < list.size(); i++) {
+            System.out.printf("    %d) %s%n", i + 1, list.get(i));
+        }
+
         int idx = readInt("  Номер (0 — отмена): ", 0, list.size());
-        return idx == 0 ? null : list.get(idx - 1);
+        if (idx == 0) return null;
+
+        T selected = list.get(idx - 1);
+
+        // Показываем подробные характеристики выбранного
+        System.out.println();
+        System.out.println(selected.toDetailedString());
+
+        System.out.print("  Использовать этот компонент? (1 — да / 0 — выбрать другой): ");
+        if (readInt("", 0, 1) == 0) {
+            return selectComponentFromInventory(prompt, clazz); // повторный выбор
+        }
+
+        return selected;
     }
 
     // ======================= 4. РАЗБОРКА =======================
@@ -472,39 +604,58 @@ public class GameMenu {
         System.out.println("\n─── РЕМОНТ БОЛИДА ───");
 
         if (player.getCars().isEmpty()) {
-            System.out.println("Нет болидов.");
+            System.out.println("  Нет болидов.");
             return;
         }
 
         Engineer mechanic = player.getBestMechanic();
         if (mechanic == null) {
-            System.out.println("Нет инженера-механика! Наймите в школе инженеров.");
+            System.out.println("  Нет инженера-механика! Наймите в школе инженеров.");
+            System.out.println("  (нужна специализация: Mechanic)");
             return;
         }
+
+        System.out.printf("  Механик: %s (навык: %.0f)%n", mechanic.getName(), mechanic.getSkillLevel());
 
         CarAssembler car = selectFromList("Выберите болид:", player.getCars());
         if (car == null) return;
 
-        System.out.println("\nСостояние до ремонта:");
+        System.out.println("\n  Состояние до ремонта:");
         System.out.println(car.toDetailedString());
+
+        System.out.print("\n  Начать ремонт? (1 — да / 0 — нет): ");
+        if (readInt("", 0, 1) == 0) return;
 
         Component[] comps = {car.getEngine(), car.getChassis(), car.getTransmission(),
                 car.getSuspension(), car.getTires(), car.getAerodynamics()};
         boolean repaired = false;
+
+        System.out.println("\n  Результаты ремонта:");
         for (Component c : comps) {
             if (c.isDestroyed()) {
-                System.out.printf("  X %s — РАЗРУШЕН, ремонт невозможен%n", c.getType());
+                System.out.printf("    ✗ %s — РАЗРУШЕН, замена невозможна%n", c.getType());
             } else if (c.getWear() > 0) {
                 int before = c.getWear();
                 mechanic.repairComponent(c);
                 int after = c.getWear();
                 if (before != after) {
-                    System.out.printf("  > %s: %d%% -> %d%% (-%d%%)%n", c.getType(), before, after, before - after);
+                    System.out.printf("    ✓ %s: %d%% → %d%% (восстановлено %d%%)%n",
+                            c.getType(), before, after, before - after);
                     repaired = true;
+                } else {
+                    System.out.printf("    — %s: %d%% (не удалось улучшить)%n", c.getType(), before);
                 }
+            } else {
+                System.out.printf("    ✓ %s: идеальное состояние%n", c.getType());
             }
         }
-        if (!repaired) System.out.println("  Все компоненты в порядке или не подлежат ремонту.");
+
+        if (!repaired) {
+            System.out.println("\n  Все компоненты в порядке или не подлежат ремонту.");
+        } else {
+            System.out.println("\n  Состояние после ремонта:");
+            System.out.println(car.toDetailedString());
+        }
     }
 
     // ======================= 8. МОЯ КОМАНДА =======================
@@ -515,14 +666,23 @@ public class GameMenu {
 
         if (!player.getCars().isEmpty()) {
             for (int i = 0; i < player.getCars().size(); i++) {
-                System.out.printf("\n  Болид #%d:%n", i + 1);
+                System.out.printf("\n  ═══ Болид #%d ═══%n", i + 1);
                 System.out.println(player.getCars().get(i).toDetailedString());
             }
         }
 
         if (!player.getInventory().isEmpty()) {
-            System.out.println("\n  Свободные компоненты:");
-            displayNumbered(player.getInventory());
+            System.out.println("\n  ═══ Свободные компоненты ═══");
+            List<Component> inv = player.getInventory();
+            for (int i = 0; i < inv.size(); i++) {
+                System.out.printf("    %d) %s%n", i + 1, inv.get(i));
+            }
+            System.out.print("\n  Показать подробности? Номер (0 — нет): ");
+            int idx = readInt("", 0, inv.size());
+            if (idx > 0) {
+                System.out.println();
+                System.out.println(inv.get(idx - 1).toDetailedString());
+            }
         }
     }
 

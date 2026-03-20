@@ -33,7 +33,7 @@ public class Transmission extends Component {
         // Цена зависит от количества передач и рейтинга крутящего момента
         setPrice((80_000 + gearCount * 15_000 + maxTorqueRating * 100)
                 * getGradeFactor()
-                * (1 + random.nextDouble() * 0.2));
+                * random.nextDouble(1,1.2));
     }
 
     @Override
@@ -43,7 +43,7 @@ public class Transmission extends Component {
 
     @Override
     public String toString(){
-        return getGradeStr() + " " + getType() + " " + getWear() + "% " + getPrice() + "$";
+        return getGradeStr() + " " +gearCount+ "-Gear " + getType() + " " + getWear() + "% " + getPrice() + "$";
     }
 
 
@@ -58,4 +58,16 @@ public class Transmission extends Component {
 
     public double getCoefficient()  { return coefficient; }
     public int getGearCount()       { return gearCount; }
+
+    public String toDetailedString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("  ╔═ %s Трансмиссия ═══════════════════%n", getGradeStr()));
+        sb.append(String.format("  ║ Передачи:         %d%n", gearCount));
+        sb.append(String.format("  ║ Эффективность:    %.2f%n", coefficient));
+        sb.append(String.format("  ║ Макс. момент:     %,.0f Нм%n", maxTorqueRating));
+        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
+        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
+        sb.append(              "  ╚══════════════════════════════════════");
+        return sb.toString();
+    }
 }

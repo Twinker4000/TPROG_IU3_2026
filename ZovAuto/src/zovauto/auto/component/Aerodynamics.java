@@ -82,4 +82,17 @@ public class Aerodynamics extends Component {
     public double getDownforce()       { return downforce; }
     public double getDragCoefficient() { return dragCoefficient; }
     public AeroProfile getAeroProfile(){ return aeroProfile; }
+
+
+    public String toDetailedString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("  ╔═ %s %s Аэродинамика ═════════════%n", getAeroProfileStr(), getGradeStr()));
+        sb.append(String.format("  ║ Прижимная сила:   %,.1f кг%n", downforce));
+        sb.append(String.format("  ║ Сопротивление:    %.3f%n", dragCoefficient));
+        sb.append(String.format("  ║ Масса:            %,.1f кг%n", getWeight()));
+        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
+        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
+        sb.append(              "  ╚══════════════════════════════════════");
+        return sb.toString();
+    }
 }

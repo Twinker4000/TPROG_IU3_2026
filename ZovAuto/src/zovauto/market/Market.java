@@ -92,19 +92,23 @@ public class Market {
 
     public String display() {
         String[] types = {"Chassis", "Engine", "Transmission", "Suspension", "Tires", "Aerodynamics"};
-        String[] labels = {"Шасси", "Двигатели", "Трансмиссии", "Подвески", "Шины", "Аэродинамика"};
+        String[] labels = {"═ ШАССИ", "═ ДВИГАТЕЛИ", "═ ТРАНСМИССИИ", "═ ПОДВЕСКИ", "═ ШИНЫ", "═ АЭРОДИНАМИКА"};
 
         StringBuilder sb = new StringBuilder();
+        sb.append("\n  ╔══════════════════ РЫНОК ══════════════════╗\n");
         int globalIdx = 1;
 
         for (int t = 0; t < types.length; t++) {
             List<Component> ofType = getByType(types[t]);
             if (ofType.isEmpty()) continue;
-            sb.append("\n  ").append(labels[t]).append(":\n");
+            sb.append(String.format("  ║ %s (%d шт.)%n", labels[t], ofType.size()));
+            sb.append("  ╟──────────────────────────────────────────\n");
             for (Component c : ofType) {
-                sb.append(String.format("    %2d) %s%n", globalIdx++, c));
+                sb.append(String.format("  ║  %2d) %s%n", globalIdx++, c));
             }
+            sb.append("  ║\n");
         }
+        sb.append("  ╚══════════════════════════════════════════╝");
         return sb.toString();
     }
 

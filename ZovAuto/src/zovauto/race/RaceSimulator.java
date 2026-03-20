@@ -41,7 +41,7 @@ public class RaceSimulator {
             applyLapWear(car, pilot, track.getAverageDifficulty());
 
             // Проверка инцидентов
-            String incident = checkForIncident(car, lap);
+            String incident = checkForIncident(car, lap, engineers);
             if (incident != null) {
                 result.addEvent("Круг " + lap + ": " + incident);
                 result.setFinished(false);
@@ -86,7 +86,7 @@ public class RaceSimulator {
                                           WeatherType weather) {
         double carBonus = calculateCarBonus(car, section.getType());
         double pilotBonus = calculatePilotBonus(pilot, section.getType(), weather);
-        double engineerBonus = calculateEngineerBonus(engineers);
+        double engineerBonus = calculateEngineerBonus(engineers, car, section.getType(), weather);
         double weatherPenalty = calculateWeatherPenalty(car, weather);
         double difficultyFactor = calculateDifficultyFactor(section);
 
@@ -164,10 +164,15 @@ public class RaceSimulator {
 
     // ======================= БОНУС ИНЖЕНЕРОВ =======================
 
-    private static double calculateEngineerBonus(List<Engineer> engineers) {
+    private static double calculateEngineerBonus(
+            List<Engineer> engineers,
+            CarAssembler car,
+            SectionType sectionType,
+            WeatherType weather) {
+
         double bonus = 0;
         for (Engineer eng : engineers) {
-            bonus += eng.getRaceBonus();
+            bonus += eng.getRaceBonusForSection(car, sectionType, weather);
         }
         return Math.min(MAX_ENGINEER_BONUS, bonus);
     }
@@ -222,17 +227,26 @@ public class RaceSimulator {
 
     // ======================= ИНЦИДЕНТЫ =======================
 
-    private static String checkForIncident(CarAssembler car, int lap) {
+    private static String checkForIncident(
+            CarAssembler car, int lap, List<Engineer> engineers) {
+
+        // Механик снижает шанс инцидента
+        double reductionFactor = engineers.stream()
+                .mapToDouble(Engineer::getIncidentReductionFactor)
+                .sum();
+        reductionFactor = Math.min(0.6, reductionFactor); // максимум 60% снижения
+
         Component[] components = {
                 car.getEngine(), car.getChassis(), car.getTransmission(),
                 car.getSuspension(), car.getTires(), car.getAerodynamics()
         };
         for (Component c : components) {
             if (c.getWear() > 80) {
-                double chance = (c.getWear() - 80) * 0.015; // 0–30%
-                if (ThreadLocalRandom.current().nextDouble() < chance) {
+                double baseChance = (c.getWear() - 80) * 0.015;
+                double finalChance = baseChance * (1 - reductionFactor);
+                if (ThreadLocalRandom.current().nextDouble() < finalChance) {
                     c.destroy();
-                    return "Отказ компонента: " + c.getType() + "! Сход на круге " + lap;
+                    return "Отказ: " + c.getType() + " (круг " + lap + ")";
                 }
             }
         }

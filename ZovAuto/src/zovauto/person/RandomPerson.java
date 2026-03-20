@@ -63,9 +63,8 @@ public class RandomPerson {
 
     // ======================= ИНЖЕНЕРЫ =======================
 
-    public static Engineer generateEngineer() {
+    public static Engineer generateEngineer(EngineerSpec spec) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
-        EngineerSpec spec = EngineerSpec.getRandom();
         double skill = r.nextDouble(25, 100);
         int salary = (int) (skill * r.nextDouble(400, 800));
         return new Engineer(getRandomName(), salary, spec, skill);
@@ -74,7 +73,7 @@ public class RandomPerson {
     public static List<Engineer> generateEngineerPool(int count) {
         List<Engineer> pool = new java.util.ArrayList<>();
         for (int i = 0; i < count; i++) {
-            pool.add(generateEngineer());
+            pool.add(generateEngineer(EngineerSpec.getRandom()));
         }
         return pool;
     }

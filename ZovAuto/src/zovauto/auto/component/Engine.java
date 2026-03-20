@@ -92,4 +92,18 @@ public class Engine extends Component {
     public double getAcceleration(){ return acceleration; }
     public double getHeatOutput()  { return heatOutput; }
 
+
+    public String toDetailedString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("  ╔═ %s %s Двигатель ═══════════════════%n", getEngineModelStr(), getGradeStr()));
+        sb.append(String.format("  ║ Крутящий момент:  %,.0f Нм%n", torque));
+        sb.append(String.format("  ║ Макс. скорость:   %,.0f км/ч%n", maxSpeed));
+        sb.append(String.format("  ║ Ускорение:        %,.1f%n", acceleration));
+        sb.append(String.format("  ║ Масса:            %,.1f кг%n", weight));
+        sb.append(String.format("  ║ Тепловыделение:   %,.1f%n", heatOutput));
+        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
+        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
+        sb.append(              "  ╚══════════════════════════════════════");
+        return sb.toString();
+    }
 }

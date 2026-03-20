@@ -75,4 +75,16 @@ public class Suspension extends Component {
     public double getCorneringBonus() { return corneringBonus; }
     public double getStabilityRating(){ return stabilityRating; }
     public double getWeight()         { return weight; }
+
+    public String toDetailedString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("  ╔═ %s %s Подвеска ═════════════════════%n", getSuspensionModelStr(), getGradeStr()));
+        sb.append(String.format("  ║ Повороты:         %,.1f%n", corneringBonus));
+        sb.append(String.format("  ║ Стабильность:     %,.1f%n", stabilityRating));
+        sb.append(String.format("  ║ Масса:            %,.1f кг%n", weight));
+        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
+        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
+        sb.append(              "  ╚══════════════════════════════════════");
+        return sb.toString();
+    }
 }

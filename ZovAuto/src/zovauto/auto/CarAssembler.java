@@ -210,13 +210,44 @@ public class CarAssembler {
     }
 
     public String toDetailedString() {
-        if (isIncomplete()) return "Болид [неполная сборка]";
-        return  "  Шасси:        " + chassis + "\n" +
-                "  Двигатель:    " + engine + "\n" +
-                "  КПП:          " + transmission + "\n" +
-                "  Подвеска:     " + suspension + "\n" +
-                "  Шины:         " + tires + "\n" +
-                "  Аэрокомплект: " + aerodynamics + "\n" +
-                "  Общий вес:    " + String.format("%.1f кг", getTotalWeight());
+        if (isIncomplete()) return "  Болид [неполная сборка]";
+        StringBuilder sb = new StringBuilder();
+        sb.append("  ┌────────────── БОЛИД ──────────────────┐\n");
+        sb.append(String.format("  │ Шасси:    %s %s%n", chassis.getChassisClassStr(), chassis.getGradeStr()));
+        sb.append(String.format("  │ Двигатель:%s %s%n", engine.getEngineModelStr(), engine.getGradeStr()));
+        sb.append(String.format("  │ КПП:      %s (%d передач)%n", transmission.getGradeStr(), transmission.getGearCount()));
+        sb.append(String.format("  │ Подвеска: %s %s%n", suspension.getSuspensionModelStr(), suspension.getGradeStr()));
+        sb.append(String.format("  │ Шины:     %s %s %s%n", tires.getTireModelStr(), tires.getWeatherTypeStr(), tires.getGradeStr()));
+        sb.append(String.format("  │ Аэро:     %s %s%n", aerodynamics.getAeroProfileStr(), aerodynamics.getGradeStr()));
+        sb.append("  ├─────────────────────────────────────────\n");
+        sb.append(String.format("  │ Общий вес:     %,.1f кг%n", getTotalWeight()));
+        sb.append(String.format("  │ Макс. скорость: %,.0f км/ч%n", engine.getMaxSpeed()));
+        sb.append(String.format("  │ Крут. момент:  %,.0f Нм%n", engine.getTorque()));
+        sb.append(String.format("  │ Управляемость: %,.1f%n", chassis.getBaseHandling()));
+        sb.append(String.format("  │ Сцепление:     %,.1f%n", tires.getGrip()));
+        sb.append(String.format("  │ Прижим. сила:  %,.1f кг%n", aerodynamics.getDownforce()));
+        sb.append("  ├─── Износ ───────────────────────────────\n");
+        sb.append(String.format("  │ Шасси:     %s%n", wearBar(chassis.getWear())));
+        sb.append(String.format("  │ Двигатель: %s%n", wearBar(engine.getWear())));
+        sb.append(String.format("  │ КПП:       %s%n", wearBar(transmission.getWear())));
+        sb.append(String.format("  │ Подвеска:  %s%n", wearBar(suspension.getWear())));
+        sb.append(String.format("  │ Шины:      %s%n", wearBar(tires.getWear())));
+        sb.append(String.format("  │ Аэро:      %s%n", wearBar(aerodynamics.getWear())));
+        sb.append("  └─────────────────────────────────────────");
+        return sb.toString();
+    }
+
+    private String wearBar(int wear) {
+        int filled = wear / 5;
+        int empty = 20 - filled;
+        String bar = "█".repeat(filled) + "░".repeat(empty);
+
+        String status;
+        if (wear >= 100)    status = " РАЗРУШЕН!";
+        else if (wear > 80) status = " КРИТИЧНО";
+        else if (wear > 50) status = " ВНИМАНИЕ";
+        else                status = "";
+
+        return String.format("[%s] %3d%%%s", bar, wear, status);
     }
 }
