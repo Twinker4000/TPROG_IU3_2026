@@ -96,16 +96,14 @@ public class Tires extends Component {
 
 
     public String toDetailedString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("  ╔═ %s %s %s Шины ═══════════════════%n", getTireModelStr(), getWeatherTypeStr(), getGradeStr()));
-        sb.append(String.format("  ║ Сцепление:        %,.1f%n", grip));
-        sb.append(String.format("  ║ Долговечность:    %d кругов%n", durability));
-        sb.append(String.format("  ║ Масса:            %,.1f кг%n", weight));
-        sb.append(String.format("  ║ Погода:           %s%n", getWeatherTypeStr()));
-        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
-        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
-        sb.append(              "  ╚══════════════════════════════════════");
-        return sb.toString();
+        return  String.format("  ╔═ %s %s %s Шины ═══════════════════%n", getTireModelStr(), getWeatherTypeStr(), getGradeStr()) +
+                String.format("  ║ Сцепление:        %,.1f%n", grip) +
+                String.format("  ║ Долговечность:    %d кругов%n", durability) +
+                String.format("  ║ Масса:            %,.1f кг%n", weight) +
+                String.format("  ║ Погода:           %s%n", getWeatherTypeStr()) +
+                String.format("  ║ Износ:            %d%%%n", getWear()) +
+                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                              "  ╚══════════════════════════════════════";
     }
 }
 

@@ -32,7 +32,7 @@ public class Company {
         this.lastAssemblyWarnings = new ArrayList<>();
     }
 
-    // ======================= БЮДЖЕТ =======================
+    //  БЮДЖЕТ 
 
     public boolean canAfford(double price) {
         return budget >= price;
@@ -46,7 +46,7 @@ public class Company {
         budget -= amount;
     }
 
-    // ======================= КОМПОНЕНТЫ =======================
+    //  КОМПОНЕНТЫ 
 
     public boolean buyComponent(Component component) {
         if (component == null) return false;
@@ -78,7 +78,7 @@ public class Company {
         return result;
     }
 
-    // ======================= СБОРКА БОЛИДА =======================
+    //  СБОРКА БОЛИДА 
 
     public CarAssembler assembleCar(Chassis chassis, Engine engine, Transmission transmission,
                                     Suspension suspension, Tires tires, Aerodynamics aerodynamics) {
@@ -128,7 +128,7 @@ public class Company {
         }
     }
 
-    // ======================= ПИЛОТЫ =======================
+    //  ПИЛОТЫ 
 
     public boolean hirePilot(Pilot pilot) {
         if (pilot == null || !canAfford(pilot.getSalary())) return false;
@@ -141,7 +141,7 @@ public class Company {
         return pilots.remove(pilot);
     }
 
-    // ======================= ИНЖЕНЕРЫ =======================
+    //  ИНЖЕНЕРЫ 
 
     public boolean hireEngineer(Engineer engineer) {
         if (engineer == null || !canAfford(engineer.getSalary())) return false;
@@ -154,7 +154,7 @@ public class Company {
         return engineers.remove(engineer);
     }
 
-    // ======================= ГОНКА =======================
+    //  ГОНКА 
 
     public boolean canRace() {
         if (cars.isEmpty() || pilots.isEmpty() || engineers.isEmpty()) return false;
@@ -166,7 +166,7 @@ public class Company {
         return new RaceEntry(name, car, pilot, new ArrayList<>(engineers));
     }
 
-    // ======================= РЕМОНТ =======================
+    //  РЕМОНТ 
 
     public Engineer getBestMechanic() {
         return engineers.stream()
@@ -175,7 +175,7 @@ public class Company {
                 .orElse(null);
     }
 
-    // ======================= ГЕТТЕРЫ =======================
+    //  ГЕТТЕРЫ 
 
     public String getName()                          { return name; }
     public double getBudget()                        { return budget; }

@@ -141,18 +141,16 @@ public class Chassis extends Component {
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("—");
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("  ╔═ %s %s Шасси ════════════════════════%n", getChassisClassStr(), getGradeStr()));
-        sb.append(String.format("  ║ Макс. масса двиг: %,.1f кг%n", maxEngineWeight));
-        sb.append(String.format("  ║ Управляемость:    %,.1f%n", baseHandling));
-        sb.append(String.format("  ║ Безопасность:     %,.1f%n", safety));
-        sb.append(String.format("  ║ Жёсткость:        %,.1f%n", rigidity));
-        sb.append(String.format("  ║ Масса:            %,.1f кг%n", getWeight()));
-        sb.append(String.format("  ║ Совместимость:    %s%n", engineTypes));
-        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
-        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
-        sb.append(                "  ╚══════════════════════════════════════");
-        return sb.toString();
+        return  String.format("  ╔═ %s %s Шасси ════════════════════════%n", getChassisClassStr(), getGradeStr()) +
+                String.format("  ║ Макс. масса двиг: %,.1f кг%n", maxEngineWeight) +
+                String.format("  ║ Управляемость:    %,.1f%n", baseHandling) +
+                String.format("  ║ Безопасность:     %,.1f%n", safety) +
+                String.format("  ║ Жёсткость:        %,.1f%n", rigidity) +
+                String.format("  ║ Масса:            %,.1f кг%n", getWeight()) +
+                String.format("  ║ Совместимость:    %s%n", engineTypes) +
+                String.format("  ║ Износ:            %d%%%n", getWear()) +
+                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                              "  ╚══════════════════════════════════════";
     }
 }
 

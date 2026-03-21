@@ -7,11 +7,9 @@ import zovauto.auto.utils.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Тесты базовой функциональности компонентов:
- * износ, ремонт, разрушение, цена, тип.
- * Покрывает инварианты, не зависящие от рандома.
- */
+// Тесты базовой функциональности компонентов:
+// износ, ремонт, разрушение, цена, тип.
+
 
 @DisplayName("Компоненты — базовое поведение")
 public class ComponentTest {
@@ -36,11 +34,11 @@ public class ComponentTest {
         engine.increaseWear(30);
         assertEquals(30, engine.getWear());
 
-        // Увеличиваем ещё на 50 → суммарно 80
+        // Увеличиваем ещё на 50 - суммарно 80
         engine.increaseWear(50);
         assertEquals(80, engine.getWear());
 
-        // Увеличиваем на 50 → должно быть 100, а не 130
+        // Увеличиваем на 50 - должно быть 100, а не 130
         engine.increaseWear(50);
         assertEquals(100, engine.getWear(),
                 "Износ не должен превышать 100%");

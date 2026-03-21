@@ -30,9 +30,8 @@ public class RandomTrack {
         return new Track(name, sections, laps, weather);
     }
 
-    /**
-     * Генерация набора трасс для выбора.
-     */
+    // Генерация набора трасс для выбора.
+
     public static List<Track> generatePool(int count) {
         List<Track> pool = new ArrayList<>();
         for (int i = 0; i < count; i++) {

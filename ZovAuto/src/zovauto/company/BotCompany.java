@@ -32,7 +32,7 @@ public class BotCompany extends Company {
         return name;
     }
 
-    // ======================= ПОДГОТОВКА К ГОНКЕ =======================
+    //  ПОДГОТОВКА К ГОНКЕ 
 
     public void prepareForRace(Market market, PilotSchool pilotSchool, EngineerSchool engineerSchool) {
         ensurePilot(pilotSchool);
@@ -42,7 +42,7 @@ public class BotCompany extends Company {
         autoRepair();
     }
 
-    // ======================= НАЙМ =======================
+    //  НАЙМ 
 
     private void ensurePilot(PilotSchool school) {
         if (!getPilots().isEmpty()) return;
@@ -60,7 +60,7 @@ public class BotCompany extends Company {
                 .ifPresent(e -> school.hire(this, e));
     }
 
-    // ======================= УПРАВЛЕНИЕ БОЛИДАМИ =======================
+    //  УПРАВЛЕНИЕ БОЛИДАМИ 
 
     private void cleanupBrokenCars() {
         List<CarAssembler> broken = getCars().stream()
@@ -85,7 +85,7 @@ public class BotCompany extends Company {
         buyCompatibleSetAndAssemble(market);
     }
 
-    // ======================= СБОРКА ИЗ ИНВЕНТАРЯ =======================
+    //  СБОРКА ИЗ ИНВЕНТАРЯ 
 
     private boolean tryAssembleFromInventory() {
         List<Chassis> chassisList = getTypedComponents(Chassis.class);
@@ -119,7 +119,7 @@ public class BotCompany extends Company {
         return false;
     }
 
-    // ======================= ПОКУПКА С РЫНКА =======================
+    //  ПОКУПКА С РЫНКА 
 
     private void sellAllInventory(Market market) {
         for (Component c : new ArrayList<>(getInventory())) {
@@ -186,7 +186,7 @@ public class BotCompany extends Company {
         return list.stream().filter(predicate).findFirst().orElse(null);
     }
 
-    // ======================= РЕМОНТ =======================
+    //  РЕМОНТ 
 
     private void autoRepair() {
         Engineer mechanic = getBestMechanic();
@@ -204,7 +204,7 @@ public class BotCompany extends Company {
         }
     }
 
-    // ======================= ФАБРИКА БОТОВ =======================
+    //  ФАБРИКА БОТОВ 
 
     public static List<BotCompany> generateBots(int count) {
         List<BotCompany> bots = new ArrayList<>();

@@ -85,14 +85,12 @@ public class Aerodynamics extends Component {
 
 
     public String toDetailedString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("  ╔═ %s %s Аэродинамика ═════════════%n", getAeroProfileStr(), getGradeStr()));
-        sb.append(String.format("  ║ Прижимная сила:   %,.1f кг%n", downforce));
-        sb.append(String.format("  ║ Сопротивление:    %.3f%n", dragCoefficient));
-        sb.append(String.format("  ║ Масса:            %,.1f кг%n", getWeight()));
-        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
-        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
-        sb.append(              "  ╚══════════════════════════════════════");
-        return sb.toString();
+        return  String.format("  ╔═ %s %s Аэропрофиль ═════════════%n", getAeroProfileStr(), getGradeStr()) +
+                String.format("  ║ Прижимная сила:   %,.1f кг%n", downforce) +
+                String.format("  ║ Сопротивление:    %.3f%n", dragCoefficient) +
+                String.format("  ║ Масса:            %,.1f кг%n", getWeight()) +
+                String.format("  ║ Износ:            %d%%%n", getWear()) +
+                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                              "  ╚══════════════════════════════════════";
     }
 }

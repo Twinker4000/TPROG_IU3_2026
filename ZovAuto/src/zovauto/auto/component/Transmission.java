@@ -2,7 +2,6 @@ package zovauto.auto.component;
 
 import zovauto.auto.utils.ComponentGrade;
 
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Transmission extends Component {
@@ -60,14 +59,12 @@ public class Transmission extends Component {
     public int getGearCount()       { return gearCount; }
 
     public String toDetailedString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("  ╔═ %s Трансмиссия ═══════════════════%n", getGradeStr()));
-        sb.append(String.format("  ║ Передачи:         %d%n", gearCount));
-        sb.append(String.format("  ║ Эффективность:    %.2f%n", coefficient));
-        sb.append(String.format("  ║ Макс. момент:     %,.0f Нм%n", maxTorqueRating));
-        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
-        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
-        sb.append(              "  ╚══════════════════════════════════════");
-        return sb.toString();
+        return  String.format("  ╔═ %s Трансмиссия ═══════════════════%n", getGradeStr()) +
+                String.format("  ║ Передачи:         %d%n", gearCount) +
+                String.format("  ║ Эффективность:    %.2f%n", coefficient) +
+                String.format("  ║ Макс. момент:     %,.0f Нм%n", maxTorqueRating) +
+                String.format("  ║ Износ:            %d%%%n", getWear()) +
+                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                              "  ╚══════════════════════════════════════";
     }
 }

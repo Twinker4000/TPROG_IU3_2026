@@ -1,6 +1,5 @@
 package zovauto;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("Сборка болида и совместимость")
 class CarAssemblerTest {
 
-    // =================== СОВМЕСТИМОСТЬ: ШАССИ ↔ ДВИГАТЕЛЬ ===================
+    //  СОВМЕСТИМОСТЬ: ШАССИ - ДВИГАТЕЛЬ 
 
     @Nested
-    @DisplayName("Совместимость Шасси ↔ Двигатель")
+    @DisplayName("Совместимость Шасси - Двигатель")
     class ChassisEngineCompatibility {
 
         @Test
@@ -68,7 +67,7 @@ class CarAssemblerTest {
         @DisplayName("Двигатель превышающий макс. массу шасси отклоняется")
         void engineTooHeavyRejected() {
             // LIGHTWEIGHT BUDGET: maxEngineWeight = 70–91
-            // HYBRID двигатель: weight = 135–160 → всегда превышает
+            // HYBRID двигатель: weight = 135–160  всегда превышает
             Chassis chassis = TestFactory.lightBudgetChassis();
             Engine engine = TestFactory.hybridPremiumEngine();
 
@@ -78,18 +77,18 @@ class CarAssemblerTest {
         }
     }
 
-    // =================== СОВМЕСТИМОСТЬ: ТРАНСМИССИЯ ↔ ДВИГАТЕЛЬ ===================
+    //  СОВМЕСТИМОСТЬ: ТРАНСМИССИЯ - ДВИГАТЕЛЬ 
 
     @Nested
-    @DisplayName("Совместимость Трансмиссия ↔ Двигатель")
+    @DisplayName("Совместимость Трансмиссия - Двигатель")
     class TransmissionEngineCompatibility {
 
         @Test
         @DisplayName("PREMIUM трансмиссия выдерживает момент BUDGET атмосферного двигателя")
         void premiumTransHandlesAtmosphericBudget() {
-            // PREMIUM КПП: maxTorque ≈ 750–1425
-            // BUDGET ATMOSPHERIC: torque ≈ 280–385
-            // 750 > 385 → всегда OK
+            // PREMIUM КПП: maxTorque = 750–1425
+            // BUDGET ATMOSPHERIC: torque = 280–385
+            // 750 > 385  всегда OK
             Transmission trans = TestFactory.premiumTransmission();
             Engine engine = TestFactory.atmosphericBudgetEngine();
 
@@ -100,9 +99,9 @@ class CarAssemblerTest {
         @Test
         @DisplayName("BUDGET трансмиссия НЕ выдерживает момент HYBRID PREMIUM двигателя")
         void budgetTransFailsHybridPremium() {
-            // BUDGET КПП: maxTorque ≈ 350–665
-            // HYBRID PREMIUM: torque ≈ 1200–1500
-            // 665 < 1200 → всегда FAIL
+            // BUDGET КПП: maxTorque  350–665
+            // HYBRID PREMIUM: torque  1200–1500
+            // 665 < 1200  всегда FAIL
             Transmission trans = TestFactory.budgetTransmission();
             Engine engine = TestFactory.hybridPremiumEngine();
 
@@ -114,10 +113,10 @@ class CarAssemblerTest {
         }
     }
 
-    // =================== СОВМЕСТИМОСТЬ: ШАССИ ↔ ПОДВЕСКА ===================
+    //  СОВМЕСТИМОСТЬ: ШАССИ - ПОДВЕСКА 
 
     @Nested
-    @DisplayName("Совместимость Шасси ↔ Подвеска")
+    @DisplayName("Совместимость Шасси - Подвеска")
     class ChassisSuspensionCompatibility {
 
         @Test
@@ -162,7 +161,7 @@ class CarAssemblerTest {
         }
     }
 
-    // =================== ПОЛНАЯ СБОРКА ===================
+    //  ПОЛНАЯ СБОРКА 
 
     @Nested
     @DisplayName("Полная сборка болида")
@@ -226,7 +225,7 @@ class CarAssemblerTest {
         }
     }
 
-    // =================== setComponent ====================
+    //  setComponent =
 
     @Test
     @DisplayName("setComponent корректно определяет тип и устанавливает компонент")

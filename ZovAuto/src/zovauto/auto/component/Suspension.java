@@ -77,14 +77,12 @@ public class Suspension extends Component {
     public double getWeight()         { return weight; }
 
     public String toDetailedString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("  ╔═ %s %s Подвеска ═════════════════════%n", getSuspensionModelStr(), getGradeStr()));
-        sb.append(String.format("  ║ Повороты:         %,.1f%n", corneringBonus));
-        sb.append(String.format("  ║ Стабильность:     %,.1f%n", stabilityRating));
-        sb.append(String.format("  ║ Масса:            %,.1f кг%n", weight));
-        sb.append(String.format("  ║ Износ:            %d%%%n", getWear()));
-        sb.append(String.format("  ║ Цена:             %,d$%n", getPrice()));
-        sb.append(              "  ╚══════════════════════════════════════");
-        return sb.toString();
+        return  String.format("  ╔═ %s %s Подвеска ═════════════════════%n", getSuspensionModelStr(), getGradeStr()) +
+                String.format("  ║ Повороты:         %,.1f%n", corneringBonus) +
+                String.format("  ║ Стабильность:     %,.1f%n", stabilityRating) +
+                String.format("  ║ Масса:            %,.1f кг%n", weight) +
+                String.format("  ║ Износ:            %d%%%n", getWear()) +
+                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                              "  ╚══════════════════════════════════════";
     }
 }

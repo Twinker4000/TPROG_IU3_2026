@@ -29,15 +29,8 @@ public class Engineer extends Person {
         return skillLevel;
     }
 
-    // ======================= РЕМОНТ (только MECHANIC) =======================
-
-    /**
-     * Ремонтирует один компонент.
-     * Только MECHANIC умеет чинить.
-     * Восстанавливает: skillLevel * 0.5 единиц износа (до 50%).
-     *
-     * @return количество восстановленного износа, 0 если ремонт невозможен
-     */
+    //  РЕМОНТ (только MECHANIC) 
+    //  Восстанавливает: skillLevel * 0.5 единиц износа (до 50%).
     public int repairComponent(Component component) {
         if (specialization != EngineerSpec.MECHANIC) return 0;
         if (component == null || component.isDestroyed()) return 0;
@@ -52,10 +45,8 @@ public class Engineer extends Person {
         return before - newWear;
     }
 
-    /**
-     * Полный ремонт болида.
-     * @return суммарно восстановленный износ по всем компонентам
-     */
+    // Полный ремонт болида.
+
     public int repairCar(CarAssembler car) {
         if (specialization != EngineerSpec.MECHANIC) return 0;
         if (car == null || car.isIncomplete()) return 0;
@@ -71,30 +62,18 @@ public class Engineer extends Person {
         return total;
     }
 
-    // ======================= СНИЖЕНИЕ ШАНСА ИНЦИДЕНТА (MECHANIC) =======================
+    //  СНИЖЕНИЕ ШАНСА ИНЦИДЕНТА (MECHANIC) 
+    //  При skill=100 снижает шанс инцидента на 40%.
 
-    /**
-     * Механик снижает шанс инцидента во время гонки.
-     * Используется в RaceSimulator при проверке отказа компонента.
-     * При skill=100 снижает шанс инцидента на 40%.
-     *
-     * @return коэффициент снижения риска: 0.0 (нет эффекта) — 0.4 (максимум)
-     */
     public double getIncidentReductionFactor() {
         if (specialization != EngineerSpec.MECHANIC) return 0;
         return skillLevel / 100.0 * 0.4;
     }
 
-    // ======================= БОНУС К СКОРОСТИ В ПОВОРОТАХ (AERODYNAMICIST) =======================
+    //  БОНУС К СКОРОСТИ В ПОВОРОТАХ (AERODYNAMICIST) 
+    //  Даёт бонус к скорости на TURN и DESCENT секциях.
+    //  Дополнительный бонус если профиль HIGH_DOWNFORCE.
 
-    /**
-     * Аэродинамик настраивает крылья и диффузоры болида.
-     * Даёт бонус к скорости на TURN и DESCENT секциях.
-     * Дополнительный бонус если профиль HIGH_DOWNFORCE.
-     *
-     * @param car болид, которому даётся бонус
-     * @return бонус к скорости (м/с)
-     */
     public double getAeroBonus(CarAssembler car) {
         if (specialization != EngineerSpec.AERODYNAMICIST) return 0;
         if (car == null || car.isIncomplete()) return 0;
@@ -112,17 +91,10 @@ public class Engineer extends Person {
         return baseBonus * profileMultiplier;
     }
 
-    // ======================= БОНУС К МАКСИМАЛЬНОЙ СКОРОСТИ (ELECTRICIAN) =======================
+    //  БОНУС К МАКСИМАЛЬНОЙ СКОРОСТИ (ELECTRICIAN) 
+    //  Даёт бонус к скорости на STRAIGHT секциях.
+    //  Дополнительный бонус для гибридных двигателей.
 
-    /**
-     * Электронщик настраивает системы управления двигателем,
-     * торможение и энергосистему гибрида.
-     * Даёт бонус к скорости на STRAIGHT секциях.
-     * Дополнительный бонус для гибридных двигателей.
-     *
-     * @param car болид, которому даётся бонус
-     * @return бонус к скорости (м/с)
-     */
     public double getElectricBonus(CarAssembler car) {
         if (specialization != EngineerSpec.ELECTRICIAN) return 0;
         if (car == null || car.isIncomplete()) return 0;
@@ -140,13 +112,8 @@ public class Engineer extends Person {
         return baseBonus * engineMultiplier;
     }
 
-    // ======================= ОБЩИЙ БОНУС К ГОНКЕ =======================
+    //  ОБЩИЙ БОНУС К ГОНКЕ 
 
-    /**
-     * Универсальный метод, который возвращает суммарный бонус инженера
-     * для данной секции трассы и болида.
-     * Используется в RaceSimulator.
-     */
     public double getRaceBonusForSection(
             CarAssembler car,
             zovauto.auto.utils.SectionType sectionType,
@@ -159,10 +126,9 @@ public class Engineer extends Person {
         };
     }
 
-    /**
-     * Механик в гонке: бонус за надёжность болида (уменьшение потерь из-за износа).
-     * В плохую погоду роль механика растёт.
-     */
+    // Бонус Механика в гонке:
+    // бонус за надёжность болида и погоду.
+
     private double getMechanicRaceBonus(zovauto.auto.utils.WeatherType weather) {
         double base = skillLevel / 100.0 * 1.5; // до 1.5 м/с
         if (weather == zovauto.auto.utils.WeatherType.WET) {
@@ -171,28 +137,24 @@ public class Engineer extends Person {
         return base;
     }
 
-    /**
-     * Аэродинамик в гонке: максимален в поворотах и на спусках.
-     * На прямых его эффект минимален.
-     */
+    // Бонус Аэродинамика в гонке
+
     private double getAerodynamicistSectionBonus(CarAssembler car, zovauto.auto.utils.SectionType type) {
         double aeroBonus = getAeroBonus(car);
         return switch (type) {
-            case TURN    -> aeroBonus * 1.0;  // главная секция аэро
+            case TURN    -> aeroBonus;        // главная секция
             case DESCENT -> aeroBonus * 0.7;  // тоже важна прижимная сила
             case CLIMB   -> aeroBonus * 0.3;  // небольшой эффект
             case STRAIGHT -> aeroBonus * 0.1; // почти не помогает на прямых
         };
     }
 
-    /**
-     * Электронщик в гонке: максимален на прямых.
-     * На поворотах его эффект минимален.
-     */
+    // Бонус Электронщика в гонке:
+
     private double getElectricianSectionBonus(CarAssembler car, zovauto.auto.utils.SectionType type) {
         double elecBonus = getElectricBonus(car);
         return switch (type) {
-            case STRAIGHT -> elecBonus * 1.0;  // главная секция электронщика
+            case STRAIGHT -> elecBonus;        // главная секция электронщика
             case CLIMB    -> elecBonus * 0.7;  // тяга на подъёме
             case DESCENT  -> elecBonus * 0.3;  // торможение двигателем
             case TURN     -> elecBonus * 0.1;  // почти не помогает в поворотах

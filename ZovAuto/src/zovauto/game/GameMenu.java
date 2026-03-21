@@ -2,7 +2,6 @@ package zovauto.game;
 
 import zovauto.auto.CarAssembler;
 import zovauto.auto.component.*;
-import zovauto.auto.utils.EngineerSpec;
 import zovauto.company.BotCompany;
 import zovauto.company.Company;
 import zovauto.market.EngineerSchool;
@@ -12,7 +11,6 @@ import zovauto.person.Engineer;
 import zovauto.person.Pilot;
 import zovauto.race.*;
 
-import java.io.IOException;
 import java.util.*;
 
 public class GameMenu {
@@ -38,7 +36,7 @@ public class GameMenu {
         running = true;
     }
 
-    // ======================= ГЛАВНЫЙ ЦИКЛ =======================
+    //  ГЛАВНЫЙ ЦИКЛ 
 
     public void start() {
         printWelcome();
@@ -96,7 +94,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= 1. ГОНКА =======================
+    //  1. ГОНКА 
 
     private void handleStartRace() {
         System.out.println("\n─── НАЧАТЬ ГОНКУ ───");
@@ -228,7 +226,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= 2. РЫНОК =======================
+    //  2. РЫНОК 
 
     private void handleMarket() {
         while (true) {
@@ -320,7 +318,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= 3. СБОРКА =======================
+    //  3. СБОРКА 
 
     private void handleAssembleCar() {
         System.out.println("\n─── СБОРКА БОЛИДА ───");
@@ -448,7 +446,6 @@ public class GameMenu {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private <T extends Component> T selectComponentFromInventory(String prompt, Class<T> clazz) {
         List<T> list = player.getTypedComponents(clazz);
         if (list.isEmpty()) {
@@ -478,7 +475,7 @@ public class GameMenu {
         return selected;
     }
 
-    // ======================= 4. РАЗБОРКА =======================
+    //  4. РАЗБОРКА 
 
     private void handleDisassembleCar() {
         System.out.println("\n─── РАЗБОРКА БОЛИДА ───");
@@ -498,7 +495,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= 5. ШКОЛА ПИЛОТОВ =======================
+    //  5. ШКОЛА ПИЛОТОВ 
 
     private void handlePilotSchool() {
         while (true) {
@@ -548,7 +545,7 @@ public class GameMenu {
         System.out.printf("Пилот %s уволен.%n", p.getName());
     }
 
-    // ======================= 6. ШКОЛА ИНЖЕНЕРОВ =======================
+    //  6. ШКОЛА ИНЖЕНЕРОВ 
 
     private void handleEngineerSchool() {
         while (true) {
@@ -598,7 +595,7 @@ public class GameMenu {
         System.out.printf("Инженер %s уволен.%n", e.getName());
     }
 
-    // ======================= 7. РЕМОНТ =======================
+    //  7. РЕМОНТ 
 
     private void handleRepair() {
         System.out.println("\n─── РЕМОНТ БОЛИДА ───");
@@ -658,7 +655,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= 8. МОЯ КОМАНДА =======================
+    //  8. МОЯ КОМАНДА 
 
     private void handleViewTeam() {
         System.out.println("\n─── МОЯ КОМАНДА ───");
@@ -686,7 +683,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= 9. ДРУГИЕ КОМАНДЫ =======================
+    //  9. ДРУГИЕ КОМАНДЫ 
 
     private void handleViewBots() {
         System.out.println("\n─── ДРУГИЕ КОМАНДЫ ───");
@@ -699,7 +696,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= 10. СТАТИСТИКА =======================
+    //  10. СТАТИСТИКА 
 
     private void handleRaceHistory() {
         System.out.println("\n─── СТАТИСТИКА ГОНОК ───");
@@ -715,7 +712,7 @@ public class GameMenu {
         }
     }
 
-    // ======================= УТИЛИТЫ =======================
+    //  УТИЛИТЫ 
 
     private int readInt(String prompt, int min, int max) {
         while (true) {

@@ -19,11 +19,10 @@ public class RaceSimulator {
     private static final double MAX_ENGINEER_BONUS = 5.0;
     private static final double MAX_WEATHER_PENALTY = 15.0;
 
-    // ======================= ПУБЛИЧНЫЙ API =======================
+    //  ПУБЛИЧНЫЙ API 
 
-    /**
-     * Симуляция одного участника на трассе.
-     */
+    // Симуляция одного участника на трассе.
+
     public static RaceResult simulate(RaceEntry entry, Track track) {
         return simulate(entry.teamName(), entry.car(), entry.pilot(),
                 entry.engineers(), track);
@@ -51,9 +50,8 @@ public class RaceSimulator {
         return result;
     }
 
-    /**
-     * Полная гонка: симуляция всех участников, сортировка, раздача позиций.
-     */
+    // Полная гонка: симуляция всех участников, сортировка, раздача позиций
+
     public static List<RaceResult> simulateFullRace(List<RaceEntry> entries, Track track) {
         List<RaceResult> results = new ArrayList<>();
         for (RaceEntry entry : entries) {
@@ -70,7 +68,7 @@ public class RaceSimulator {
         return results;
     }
 
-    // ======================= СИМУЛЯЦИЯ КРУГА =======================
+    //  СИМУЛЯЦИЯ КРУГА 
 
     private static double simulateLap(CarAssembler car, Pilot pilot,
                                       List<Engineer> engineers, Track track) {
@@ -106,7 +104,7 @@ public class RaceSimulator {
         return section.getLength() / effectiveSpeed;
     }
 
-    // ======================= БОНУС БОЛИДА =======================
+    //  БОНУС БОЛИДА 
 
     private static double calculateCarBonus(CarAssembler car, SectionType type) {
         return switch (type) {
@@ -146,7 +144,7 @@ public class RaceSimulator {
         return (stability * 0.4 + handling * 0.3 + grip * 0.3) * MAX_CAR_BONUS;
     }
 
-    // ======================= БОНУС ПИЛОТА =======================
+    //  БОНУС ПИЛОТА 
 
     private static double calculatePilotBonus(Pilot p, SectionType type, WeatherType weather) {
         double skill = switch (type) {
@@ -162,7 +160,7 @@ public class RaceSimulator {
         return factor * MAX_PILOT_BONUS;
     }
 
-    // ======================= БОНУС ИНЖЕНЕРОВ =======================
+    //  БОНУС ИНЖЕНЕРОВ 
 
     private static double calculateEngineerBonus(
             List<Engineer> engineers,
@@ -177,7 +175,7 @@ public class RaceSimulator {
         return Math.min(MAX_ENGINEER_BONUS, bonus);
     }
 
-    // ======================= ШТРАФ ПОГОДЫ =======================
+    //  ШТРАФ ПОГОДЫ 
 
     private static double calculateWeatherPenalty(CarAssembler car, WeatherType weather) {
         if (weather == WeatherType.DRY) return 0;
@@ -188,7 +186,7 @@ public class RaceSimulator {
         return MAX_WEATHER_PENALTY; // огромный штраф на сухой резине в дождь
     }
 
-    // ======================= ФАКТОР СЛОЖНОСТИ СЕКЦИИ =======================
+    //  ФАКТОР СЛОЖНОСТИ СЕКЦИИ 
 
     private static double calculateDifficultyFactor(TrackSection section) {
         double d = section.getDifficulty();
@@ -200,7 +198,7 @@ public class RaceSimulator {
         };
     }
 
-    // ======================= ШТРАФ ЗА ИЗНОС =======================
+    //  ШТРАФ ЗА ИЗНОС 
 
     private static double calculateWearPenalty(CarAssembler car) {
         double avgWear = (car.getEngine().getWear() + car.getChassis().getWear()
@@ -209,7 +207,7 @@ public class RaceSimulator {
         return avgWear / 500.0; // 0–0.2 (до 20% потери скорости при полном износе)
     }
 
-    // ======================= ИЗНОС ЗА КРУГ =======================
+    //  ИЗНОС ЗА КРУГ 
 
     private static void applyLapWear(CarAssembler car, Pilot pilot, double trackDifficulty) {
         double wearFactor = 1.0 + pilot.getAggression() / 200.0; // 1.0–1.5
@@ -225,7 +223,7 @@ public class RaceSimulator {
         car.getTires().degrade(1); // шины используют свой метод
     }
 
-    // ======================= ИНЦИДЕНТЫ =======================
+    //  ИНЦИДЕНТЫ 
 
     private static String checkForIncident(
             CarAssembler car, int lap, List<Engineer> engineers) {
@@ -253,7 +251,7 @@ public class RaceSimulator {
         return null;
     }
 
-    // ======================= УТИЛИТЫ =======================
+    //  УТИЛИТЫ 
 
     private static double normalize(double value, double min, double max) {
         return Math.max(0, Math.min(1, (value - min) / (max - min)));

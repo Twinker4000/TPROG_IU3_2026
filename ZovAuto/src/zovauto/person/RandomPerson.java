@@ -31,7 +31,7 @@ public class RandomPerson {
                 + LAST_NAMES[r.nextInt(LAST_NAMES.length)];
     }
 
-    // ======================= ПИЛОТЫ =======================
+    //  ПИЛОТЫ 
 
     public static Pilot generatePilot() {
         ThreadLocalRandom r = ThreadLocalRandom.current();
@@ -50,9 +50,8 @@ public class RandomPerson {
                 consistency, wetSkill, aggression, experience);
     }
 
-    /**
-     * Генерация нескольких пилотов для выбора (магазин).
-     */
+    // Генерация нескольких пилотов для выбора (магазин).
+
     public static List<Pilot> generatePilotPool(int count) {
         List<Pilot> pool = new java.util.ArrayList<>();
         for (int i = 0; i < count; i++) {
@@ -61,7 +60,7 @@ public class RandomPerson {
         return pool;
     }
 
-    // ======================= ИНЖЕНЕРЫ =======================
+    //  ИНЖЕНЕРЫ 
 
     public static Engineer generateEngineer(EngineerSpec spec) {
         ThreadLocalRandom r = ThreadLocalRandom.current();

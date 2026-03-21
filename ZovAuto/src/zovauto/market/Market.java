@@ -46,7 +46,7 @@ public class Market {
         }
     }
 
-    // ======================= ПОКУПКА/ПРОДАЖА =======================
+    //  ПОКУПКА/ПРОДАЖА 
 
     public boolean buy(Company buyer, Component component) {
         if (!components.contains(component)) return false;
@@ -65,7 +65,7 @@ public class Market {
         return sellPrice;
     }
 
-    // ======================= ДОСТУП =======================
+    //  ДОСТУП 
 
     public List<Component> getAll() {
         return Collections.unmodifiableList(components);
@@ -88,7 +88,7 @@ public class Market {
         return components.isEmpty();
     }
 
-    // ======================= ОТОБРАЖЕНИЕ =======================
+    //  ОТОБРАЖЕНИЕ 
 
     public String display() {
         String[] types = {"Chassis", "Engine", "Transmission", "Suspension", "Tires", "Aerodynamics"};
