@@ -23,7 +23,7 @@ public class Company {
 
     public Company(String name, double budget) {
         this.name = name;
-        this.budget = budget;
+        this.budget = Math.abs(budget);
         this.reputation = 50;
         this.inventory = new ArrayList<>();
         this.cars = new ArrayList<>();
@@ -50,7 +50,7 @@ public class Company {
 
     public boolean buyComponent(Component component) {
         if (component == null) return false;
-        int price = component.getPrice();
+        int price = component.getPriceWithWear();
         if (!canAfford(price)) return false;
         budget -= price;
         inventory.add(component);

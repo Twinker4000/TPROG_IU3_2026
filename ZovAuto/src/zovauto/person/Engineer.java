@@ -5,6 +5,7 @@ import zovauto.auto.component.Component;
 import zovauto.auto.utils.AeroProfile;
 import zovauto.auto.utils.EngineModel;
 import zovauto.auto.utils.EngineerSpec;
+import zovauto.company.Company;
 
 public class Engineer extends Person {
     private EngineerSpec specialization;
@@ -165,5 +166,71 @@ public class Engineer extends Person {
     public String toString() {
         return String.format("Инженер %s [%s] | навык: %.0f | %d$",
                 getName(), specialization, skillLevel, getSalary());
+    }
+
+
+
+    // ======================= РАСЧЁТ СТОИМОСТИ РЕМОНТА =======================
+
+
+    // Рассчитывает стоимость ремонта одного компонента БЕЗ его выполнения.
+    // Стоимость = (цена_после − цена_до) / 2.
+    public int calculateRepairCost(Component component) {
+        if (specialization != EngineerSpec.MECHANIC) return 0;
+        if (component == null || component.isDestroyed()) return 0;
+        if (component.getWear() == 0) return 0;
+
+        int repairAmount = (int) (skillLevel * 0.5);
+        int currentWear = component.getWear();
+        int newWear = Math.max(0, currentWear - repairAmount);
+
+        // Если износ не изменится — ремонт бесплатен (и бесполезен)
+        if (newWear == currentWear) return 0;
+
+        int priceBefore = component.getPriceAtWear(currentWear);
+        int priceAfter = component.getPriceAtWear(newWear);
+        int restoredValue = priceAfter - priceBefore;
+
+        return Math.max(0, restoredValue / 2);
+    }
+
+    // Рассчитывает суммарную стоимость ремонта всех компонентов болида.
+
+    public int calculateCarRepairCost(CarAssembler car) {
+        if (specialization != EngineerSpec.MECHANIC) return 0;
+        if (car == null || car.isIncomplete()) return 0;
+
+        int total = 0;
+        Component[] comps = {
+                car.getEngine(), car.getChassis(), car.getTransmission(),
+                car.getSuspension(), car.getTires(), car.getAerodynamics()
+        };
+        for (Component c : comps) {
+            total += calculateRepairCost(c);
+        }
+        return total;
+    }
+
+    // Выполняет ремонт компонента. Возвращает стоимость ремонта.
+    // Ремонт не выполняется, если передана компания с недостаточным бюджетом.
+
+    public int repairComponentPaid(Component component, Company company) {
+        int cost = calculateRepairCost(component);
+
+        // Если есть компания и не хватает денег — отказ
+        if (company != null && cost > 0 && !company.canAfford(cost)) {
+            return -1; // сигнал: недостаточно средств
+        }
+
+        // Выполняем ремонт
+        int repaired = repairComponent(component);
+        if (repaired == 0) return 0;
+
+        // Списываем деньги
+        if (company != null && cost > 0) {
+            company.deductBudget(cost);
+        }
+
+        return cost;
     }
 }

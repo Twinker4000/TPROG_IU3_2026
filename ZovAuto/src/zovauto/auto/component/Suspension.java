@@ -53,7 +53,7 @@ public class Suspension extends Component {
 
     @Override
     public String toString(){
-        return getSuspensionModelStr()+ " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPrice() + "$";
+        return getSuspensionModelStr()+ " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPriceWithWear() + "$";
     }
 
     public String getSuspensionModelStr(){
@@ -82,7 +82,7 @@ public class Suspension extends Component {
                 String.format("  ║ Стабильность:     %,.1f%n", stabilityRating) +
                 String.format("  ║ Масса:            %,.1f кг%n", weight) +
                 String.format("  ║ Износ:            %d%%%n", getWear()) +
-                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                String.format("  ║ Цена:             %,d$%n", getPriceWithWear()) +
                               "  ╚══════════════════════════════════════";
     }
 }

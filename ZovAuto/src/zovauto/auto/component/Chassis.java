@@ -5,7 +5,6 @@ import zovauto.auto.utils.ComponentGrade;
 import zovauto.auto.utils.EngineModel;
 import zovauto.auto.utils.SuspensionModel;
 
-import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -73,7 +72,7 @@ public class Chassis extends Component {
 
     @Override
     public String toString(){
-        return getChassisClassStr()+ " " + getGradeStr() + " Chassis " + getWear() + "% " + getPrice() + "$";
+        return getChassisClassStr()+ " " + getGradeStr() + " Chassis " + getWear() + "% " + getPriceWithWear() + "$";
     }
 
     public String getChassisClassStr(){
@@ -149,7 +148,7 @@ public class Chassis extends Component {
                 String.format("  ║ Масса:            %,.1f кг%n", getWeight()) +
                 String.format("  ║ Совместимость:    %s%n", engineTypes) +
                 String.format("  ║ Износ:            %d%%%n", getWear()) +
-                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                String.format("  ║ Цена:             %,d$%n", getPriceWithWear()) +
                               "  ╚══════════════════════════════════════";
     }
 }

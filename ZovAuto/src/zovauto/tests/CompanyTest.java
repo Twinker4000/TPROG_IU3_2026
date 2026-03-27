@@ -1,4 +1,4 @@
-package zovauto;
+package zovauto.tests;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,7 +36,7 @@ class CompanyTest {
         @DisplayName("Успешная покупка уменьшает бюджет и добавляет в инвентарь")
         void buySuccessDeductsBudgetAndAddsToInventory() {
             Engine engine = TestFactory.atmosphericBudgetEngine();
-            int price = engine.getPrice();
+            int price = engine.getPriceWithWear();
             double budgetBefore = rich.getBudget();
 
             assertTrue(rich.buyComponent(engine));

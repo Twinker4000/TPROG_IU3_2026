@@ -1,4 +1,4 @@
-package zovauto;
+package zovauto.tests;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -108,16 +108,16 @@ public class ComponentTest {
     @DisplayName("Цена уменьшается с износом")
     void priceDecreasesWithWear() {
         Engine engine = TestFactory.hybridPremiumEngine();
-        int priceNew = engine.getPrice();
+        int priceNew = engine.getPriceWithWear();
         assertTrue(priceNew > 0, "Новый компонент должен иметь цену > 0");
 
         engine.setWear(50);
-        int priceWorn = engine.getPrice();
+        int priceWorn = engine.getPriceWithWear();
         assertTrue(priceWorn < priceNew,
                 "Цена изношенного компонента должна быть меньше нового");
 
         engine.setWear(100);
-        assertEquals(0, engine.getPrice(),
+        assertEquals(0, engine.getPriceWithWear(),
                 "При 100% износа цена должна быть 0");
     }
 

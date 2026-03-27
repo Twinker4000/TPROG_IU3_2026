@@ -2,7 +2,6 @@ package zovauto.company;
 
 import zovauto.auto.CarAssembler;
 import zovauto.auto.component.*;
-import zovauto.auto.utils.EngineerSpec;
 import zovauto.market.EngineerSchool;
 import zovauto.market.Market;
 import zovauto.market.PilotSchool;
@@ -136,9 +135,9 @@ public class BotCompany extends Company {
         List<Aerodynamics> marketAero = new ArrayList<>(market.getTyped(Aerodynamics.class));
 
         // Сортируем по цене (дешёвые сначала)
-        marketChassis.sort(Comparator.comparingInt(Component::getPrice));
-        marketEngines.sort(Comparator.comparingInt(Component::getPrice));
-        marketTrans.sort(Comparator.comparingInt(Component::getPrice));
+        marketChassis.sort(Comparator.comparingInt(Component::getPriceWithWear));
+        marketEngines.sort(Comparator.comparingInt(Component::getPriceWithWear));
+        marketTrans.sort(Comparator.comparingInt(Component::getPriceWithWear));
 
         for (Chassis ch : marketChassis) {
             for (Engine en : marketEngines) {
@@ -159,8 +158,8 @@ public class BotCompany extends Company {
                     Tires ti = marketTires.isEmpty() ? null : marketTires.getFirst();
                     if (ti == null) continue;
 
-                    int total = ch.getPrice() + en.getPrice() + tr.getPrice()
-                            + su.getPrice() + ti.getPrice() + ae.getPrice();
+                    int total = ch.getPriceWithWear() + en.getPriceWithWear() + tr.getPriceWithWear()
+                            + su.getPriceWithWear() + ti.getPriceWithWear() + ae.getPriceWithWear();
                     if (!canAfford(total)) continue;
 
                     // Покупаем всё
@@ -198,7 +197,10 @@ public class BotCompany extends Company {
                     car.getSuspension(), car.getTires(), car.getAerodynamics()};
             for (Component c : comps) {
                 if (c.getWear() > 30 && !c.isDestroyed()) {
-                    mechanic.repairComponent(c);
+                    int cost = mechanic.calculateRepairCost(c);
+                    if (cost > 0 && canAfford(cost)) {
+                        mechanic.repairComponentPaid(c, this);
+                    }
                 }
             }
         }

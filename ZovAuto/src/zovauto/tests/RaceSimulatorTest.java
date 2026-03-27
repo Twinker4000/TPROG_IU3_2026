@@ -1,5 +1,6 @@
-package zovauto;
+package zovauto.tests;
 
+import com.rits.cloning.Cloner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -10,11 +11,9 @@ import zovauto.person.Engineer;
 import zovauto.person.Pilot;
 import zovauto.race.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-
 
 // Тесты гоночного симулятора: корректность гонки, влияние погоды,
 // механизм инцидентов, влияние пилота.
@@ -101,8 +100,15 @@ class RaceSimulatorTest {
             // Новый болид (0% износа)
             CarAssembler freshCar = TestFactory.assembledCar();
 
+            Cloner cloner = new Cloner();
+            // Указываем не клонировать внутренности прокси и стандартных коллекций JDK, если они неизменяемы
+            cloner.dontClone(java.util.Collections.emptySet().getClass());
+            cloner.dontClone(java.util.List.of().getClass());
+            cloner.dontClone(java.util.Set.of().getClass());
+
+            CarAssembler wornCar = cloner.deepClone(freshCar);
             // Изношенный болид (80% на всех компонентах)
-            CarAssembler wornCar = TestFactory.assembledCar();
+//            CarAssembler wornCar = TestFactory.assembledCar();
             wornCar.getEngine().setWear(80);
             wornCar.getChassis().setWear(80);
             wornCar.getTransmission().setWear(80);
@@ -112,7 +118,7 @@ class RaceSimulatorTest {
 
             // Усредняем за несколько запусков для нивелирования рандома
             double freshTotal = 0, wornTotal = 0;
-            int runs = 10;
+            int runs = 20;
             for (int i = 0; i < runs; i++) {
                 RaceResult freshResult = RaceSimulator.simulate(
                         "Fresh", freshCar, pilot, engineers,

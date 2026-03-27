@@ -1,4 +1,4 @@
-package zovauto;
+package zovauto.tests;
 
 import zovauto.auto.CarAssembler;
 import zovauto.auto.component.*;

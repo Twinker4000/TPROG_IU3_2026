@@ -1,4 +1,4 @@
-package zovauto;
+package zovauto.tests;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -63,7 +63,7 @@ public class MarketTest {
         market.buy(buyer, c);
 
         double budgetBefore = buyer.getBudget();
-        int expectedSellPrice = (int) (c.getPrice() * 0.7);
+        int expectedSellPrice = (int) (c.getPriceWithWear() * 0.7);
 
         int actual = market.sell(buyer, c);
 

@@ -59,7 +59,7 @@ public class Market {
 
     public int sell(Company seller, Component component) {
         if (component == null || !seller.removeFromInventory(component)) return 0;
-        int sellPrice = (int) (component.getPrice() * SELL_FACTOR);
+        int sellPrice = (int) (component.getPriceWithWear() * SELL_FACTOR);
         seller.addBudget(sellPrice);
         components.add(component);
         return sellPrice;

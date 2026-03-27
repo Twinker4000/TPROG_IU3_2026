@@ -1,4 +1,4 @@
-package zovauto;
+package zovauto.tests;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("Бот-компания")
 public class BotCompanyTest {
-
     private Market market;
     private PilotSchool pilotSchool;
     private EngineerSchool engineerSchool;

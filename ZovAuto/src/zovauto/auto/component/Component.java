@@ -50,8 +50,14 @@ public abstract class Component {
         return id;
     }
 
-    public int getPrice() {
-        return (int)(price * (1 - (double) wear / 100));
+    public int getPrice(){
+        return (int)price;
+    }
+    public int getPriceWithWear() {
+        return (int)(price * (1.0 - wear / 100.0));
+    }
+    public int getPriceAtWear(int wearLevel) {
+        return (int) (price * (1.0 - wearLevel / 100.0));
     }
 
     protected void setPrice(double price){

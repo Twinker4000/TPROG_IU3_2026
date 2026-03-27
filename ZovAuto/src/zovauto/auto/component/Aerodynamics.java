@@ -3,7 +3,6 @@ package zovauto.auto.component;
 import zovauto.auto.utils.AeroProfile;
 import zovauto.auto.utils.ComponentGrade;
 
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Aerodynamics extends Component {
@@ -59,7 +58,7 @@ public class Aerodynamics extends Component {
 
     @Override
     public String toString(){
-        return getAeroProfileStr()+ " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPrice() + "$";
+        return getAeroProfileStr()+ " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPriceWithWear() + "$";
     }
 
     public String getAeroProfileStr(){
@@ -90,7 +89,7 @@ public class Aerodynamics extends Component {
                 String.format("  ║ Сопротивление:    %.3f%n", dragCoefficient) +
                 String.format("  ║ Масса:            %,.1f кг%n", getWeight()) +
                 String.format("  ║ Износ:            %d%%%n", getWear()) +
-                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                String.format("  ║ Цена:             %,d$%n", getPriceWithWear()) +
                               "  ╚══════════════════════════════════════";
     }
 }

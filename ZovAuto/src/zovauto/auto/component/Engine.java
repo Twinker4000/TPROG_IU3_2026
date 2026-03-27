@@ -2,9 +2,7 @@ package zovauto.auto.component;
 
 import zovauto.auto.utils.ComponentGrade;
 import zovauto.auto.utils.EngineModel;
-import zovauto.auto.utils.SuspensionModel;
 
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Engine extends Component {
@@ -68,7 +66,7 @@ public class Engine extends Component {
 
     @Override
     public String toString(){
-        return getEngineModelStr()+ " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPrice() + "$";
+        return getEngineModelStr()+ " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPriceWithWear() + "$";
     }
 
     public String getEngineModelStr(){
@@ -101,7 +99,7 @@ public class Engine extends Component {
                 String.format("  ║ Масса:            %,.1f кг%n", weight) +
                 String.format("  ║ Тепловыделение:   %,.1f%n", heatOutput) +
                 String.format("  ║ Износ:            %d%%%n", getWear()) +
-                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                String.format("  ║ Цена:             %,d$%n", getPriceWithWear()) +
                               "  ╚══════════════════════════════════════";
     }
 }

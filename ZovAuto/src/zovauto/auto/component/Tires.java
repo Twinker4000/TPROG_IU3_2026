@@ -4,7 +4,6 @@ import zovauto.auto.utils.ComponentGrade;
 import zovauto.auto.utils.TireModel;
 import zovauto.auto.utils.WeatherType;
 
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Tires extends Component {
@@ -59,7 +58,7 @@ public class Tires extends Component {
 
     @Override
     public String toString(){
-        return getTireModelStr()+ " " + getWeatherTypeStr() + " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPrice() + "$";
+        return getTireModelStr()+ " " + getWeatherTypeStr() + " " + getGradeStr() + " " + getType() + " " + getWear() + "% " + getPriceWithWear() + "$";
     }
 
     public String getTireModelStr(){
@@ -102,7 +101,7 @@ public class Tires extends Component {
                 String.format("  ║ Масса:            %,.1f кг%n", weight) +
                 String.format("  ║ Погода:           %s%n", getWeatherTypeStr()) +
                 String.format("  ║ Износ:            %d%%%n", getWear()) +
-                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                String.format("  ║ Цена:             %,d$%n", getPriceWithWear()) +
                               "  ╚══════════════════════════════════════";
     }
 }

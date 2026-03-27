@@ -42,7 +42,7 @@ public class Transmission extends Component {
 
     @Override
     public String toString(){
-        return getGradeStr() + " " +gearCount+ "-Gear " + getType() + " " + getWear() + "% " + getPrice() + "$";
+        return getGradeStr() + " " +gearCount+ "-Gear " + getType() + " " + getWear() + "% " + getPriceWithWear() + "$";
     }
 
 
@@ -64,7 +64,7 @@ public class Transmission extends Component {
                 String.format("  ║ Эффективность:    %.2f%n", coefficient) +
                 String.format("  ║ Макс. момент:     %,.0f Нм%n", maxTorqueRating) +
                 String.format("  ║ Износ:            %d%%%n", getWear()) +
-                String.format("  ║ Цена:             %,d$%n", getPrice()) +
+                String.format("  ║ Цена:             %,d$%n", getPriceWithWear()) +
                               "  ╚══════════════════════════════════════";
     }
 }

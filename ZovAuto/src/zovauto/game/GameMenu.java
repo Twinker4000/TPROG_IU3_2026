@@ -102,8 +102,9 @@ public class GameMenu {
         if (!player.canRace()) {
             System.out.println("Вы не готовы к гонке!");
             if (player.getCars().isEmpty()) System.out.println("  * Нет болида");
-            if (player.getPilots().isEmpty()) System.out.println("  * Нет пилота");
-            if (player.getEngineers().isEmpty()) System.out.println("  * Нет инженера");
+            else if (player.getPilots().isEmpty()) System.out.println("  * Нет пилота");
+            else if (player.getEngineers().isEmpty()) System.out.println("  * Нет инженера");
+            else System.out.println("  * Нет исправных болидов");
             return;
         }
 
@@ -269,15 +270,15 @@ public class GameMenu {
         System.out.println(c.toDetailedString());
 
         // Проверяем бюджет
-        if (!player.canAfford(c.getPrice())) {
+        if (!player.canAfford(c.getPriceWithWear())) {
             System.out.printf("\n  Недостаточно средств! Нужно: %,d$, есть: %,.0f$%n",
-                    c.getPrice(), player.getBudget());
+                    c.getPriceWithWear(), player.getBudget());
             return;
         }
 
         // Подтверждение
         System.out.printf("\n  Купить за %,d$? Остаток: %,.0f$%n",
-                c.getPrice(), player.getBudget() - c.getPrice());
+                c.getPriceWithWear(), player.getBudget() - c.getPriceWithWear());
         System.out.print("  (1 — да / 0 — нет): ");
         if (readInt("", 0, 1) == 1) {
             if (market.buy(player, c)) {
@@ -307,8 +308,8 @@ public class GameMenu {
         System.out.println();
         System.out.println(c.toDetailedString());
 
-        int sellPrice = (int) (c.getPrice() * 0.7);
-        System.out.printf("\n  Продажная цена: %,d$ (70%% от %,d$)%n", sellPrice, c.getPrice());
+        int sellPrice = (int) (c.getPriceWithWear() * 0.7);
+        System.out.printf("\n  Продажная цена: %,d$ (70%% от %,d$)%n", sellPrice, c.getPriceWithWear());
         System.out.print("  Подтвердить продажу? (1 — да / 0 — нет): ");
         if (readInt("", 0, 1) == 1) {
             int actual = market.sell(player, c);
@@ -433,8 +434,8 @@ public class GameMenu {
         System.out.printf("\n  Расчётный вес: %,.1f кг%n", totalWeight);
 
         // Суммарная стоимость
-        int totalCost = ch.getPrice() + en.getPrice() + tr.getPrice()
-                + su.getPrice() + ti.getPrice() + ae.getPrice();
+        int totalCost = ch.getPriceWithWear() + en.getPriceWithWear() + tr.getPriceWithWear()
+                + su.getPriceWithWear() + ti.getPriceWithWear() + ae.getPriceWithWear();
         System.out.printf("  Суммарная стоимость: %,d$%n", totalCost);
     }
 
@@ -614,44 +615,141 @@ public class GameMenu {
 
         System.out.printf("  Механик: %s (навык: %.0f)%n", mechanic.getName(), mechanic.getSkillLevel());
 
-        CarAssembler car = selectFromList("Выберите болид:", player.getCars());
+        CarAssembler car = selectFromList("Выберите болид для ремонта:", player.getCars());
         if (car == null) return;
 
+        // Показываем текущее состояние болида
         System.out.println("\n  Состояние до ремонта:");
         System.out.println(car.toDetailedString());
 
-        System.out.print("\n  Начать ремонт? (1 — да / 0 — нет): ");
-        if (readInt("", 0, 1) == 0) return;
-
+        // Рассчитываем стоимость ремонта каждого компонента
         Component[] comps = {car.getEngine(), car.getChassis(), car.getTransmission(),
                 car.getSuspension(), car.getTires(), car.getAerodynamics()};
-        boolean repaired = false;
 
-        System.out.println("\n  Результаты ремонта:");
+        int totalCost = 0;
+        boolean hasRepairableComponents = false;
+
+        System.out.println("\n  ─── Оценка ремонта ───");
         for (Component c : comps) {
             if (c.isDestroyed()) {
-                System.out.printf("    ✗ %s — РАЗРУШЕН, замена невозможна%n", c.getType());
-            } else if (c.getWear() > 0) {
-                int before = c.getWear();
-                mechanic.repairComponent(c);
-                int after = c.getWear();
-                if (before != after) {
-                    System.out.printf("    ✓ %s: %d%% → %d%% (восстановлено %d%%)%n",
-                            c.getType(), before, after, before - after);
-                    repaired = true;
-                } else {
-                    System.out.printf("    — %s: %d%% (не удалось улучшить)%n", c.getType(), before);
-                }
+                System.out.printf("    ✗ %-14s РАЗРУШЕН — замена невозможна%n", c.getType());
+            } else if (c.getWear() == 0) {
+                System.out.printf("    ✓ %-14s идеальное состояние%n", c.getType());
             } else {
-                System.out.printf("    ✓ %s: идеальное состояние%n", c.getType());
+                int cost = mechanic.calculateRepairCost(c);
+                int repairAmount = (int) (mechanic.getSkillLevel() * 0.5);
+                int newWear = Math.max(0, c.getWear() - repairAmount);
+
+                if (cost == 0) {
+                    System.out.printf("    — %-14s износ %d%% → улучшение минимально, бесплатно%n",
+                            c.getType(), c.getWear());
+                } else {
+                    System.out.printf("    ⚙ %-14s износ %d%% → %d%%  |  стоимость: %,d$%n",
+                            c.getType(), c.getWear(), newWear, cost);
+                    totalCost += cost;
+                    hasRepairableComponents = true;
+                }
             }
         }
 
-        if (!repaired) {
+        if (!hasRepairableComponents) {
             System.out.println("\n  Все компоненты в порядке или не подлежат ремонту.");
+            return;
+        }
+
+        // Итог и подтверждение
+        System.out.println("  ─────────────────────────────────────");
+        System.out.printf("  Итого стоимость ремонта:  %,d$%n", totalCost);
+        System.out.printf("  Ваш бюджет:              %,.0f$%n", player.getBudget());
+
+        if (!player.canAfford(totalCost)) {
+            System.out.printf("    Недостаточно средств! Не хватает: %,d$%n",
+                    (int) (totalCost - player.getBudget()));
+            System.out.print("  Починить только то, на что хватает? (1 — да / 0 — отмена): ");
+            if (readInt("", 0, 1) == 0) return;
+            // Частичный ремонт — чиним по одному, пока хватает денег
+            performPartialRepair(mechanic, comps);
+            return;
+        }
+
+        System.out.printf("  Остаток после ремонта:   %,.0f$%n", player.getBudget() - totalCost);
+        System.out.print("\n  Подтвердить ремонт? (1 — да / 0 — отмена): ");
+        if (readInt("", 0, 1) == 0) {
+            System.out.println("  Ремонт отменён.");
+            return;
+        }
+
+        // Выполняем ремонт всех компонентов
+        performFullRepair(mechanic, comps);
+
+        // Результат
+        System.out.println("\n  Состояние после ремонта:");
+        System.out.println(car.toDetailedString());
+    }
+
+    // Полный ремонт всех компонентов с оплатой.
+
+    private void performFullRepair(Engineer mechanic, Component[] comps) {
+        System.out.println("\n  Результаты ремонта:");
+        int totalPaid = 0;
+
+        for (Component c : comps) {
+            if (c.isDestroyed() || c.getWear() == 0) continue;
+
+            int before = c.getWear();
+            int cost = mechanic.repairComponentPaid(c, player);
+
+            if (cost > 0) {
+                int after = c.getWear();
+                System.out.printf("    ✓ %-14s %d%% → %d%%  |  оплачено: %,d$%n",
+                        c.getType(), before, after, cost);
+                totalPaid += cost;
+            } else if (cost == 0) {
+                System.out.printf("    — %-14s без изменений%n", c.getType());
+            }
+        }
+
+        System.out.printf("\n  Всего оплачено: %,d$%n", totalPaid);
+        System.out.printf("  Остаток бюджета: %,.0f$%n", player.getBudget());
+    }
+
+    // Частичный ремонт: чиним компоненты по одному,
+    // пока хватает бюджета. Приоритет — самые изношенные.
+
+    private void performPartialRepair(Engineer mechanic, Component[] comps) {
+        System.out.println("\n  Частичный ремонт:");
+        int totalPaid = 0;
+
+        // Сортируем по убыванию износа — сначала самые изношенные
+        java.util.List<Component> sorted = new java.util.ArrayList<>(java.util.Arrays.asList(comps));
+        sorted.sort((a, b) -> Integer.compare(b.getWear(), a.getWear()));
+
+        for (Component c : sorted) {
+            if (c.isDestroyed() || c.getWear() == 0) continue;
+
+            int cost = mechanic.calculateRepairCost(c);
+            if (cost <= 0) continue;
+
+            if (!player.canAfford(cost)) {
+                System.out.printf("    ✗ %-14s нужно %,d$ — пропущен%n", c.getType(), cost);
+                continue;
+            }
+
+            int before = c.getWear();
+            int paid = mechanic.repairComponentPaid(c, player);
+            if (paid > 0) {
+                int after = c.getWear();
+                System.out.printf("    ✓ %-14s %d%% → %d%%  |  оплачено: %,d$%n",
+                        c.getType(), before, after, paid);
+                totalPaid += paid;
+            }
+        }
+
+        if (totalPaid == 0) {
+            System.out.println("    Ничего не удалось починить.");
         } else {
-            System.out.println("\n  Состояние после ремонта:");
-            System.out.println(car.toDetailedString());
+            System.out.printf("\n  Всего оплачено: %,d$%n", totalPaid);
+            System.out.printf("  Остаток бюджета: %,.0f$%n", player.getBudget());
         }
     }
 
