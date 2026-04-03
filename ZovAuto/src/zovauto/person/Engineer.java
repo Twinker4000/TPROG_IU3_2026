@@ -19,7 +19,7 @@ public class Engineer extends Person {
 
     @Override
     public String getRole() {
-        return "Инженер";
+        return "Engineer";
     }
 
     public EngineerSpec getSpecialization() {
@@ -164,8 +164,8 @@ public class Engineer extends Person {
 
     @Override
     public String toString() {
-        return String.format("Инженер %s [%s] | навык: %.0f | %d$",
-                getName(), specialization, skillLevel, getSalary());
+        return String.format("%s %s | навык: %.0f | %d$", specialization,
+                getName(), skillLevel, getSalary());
     }
 
 

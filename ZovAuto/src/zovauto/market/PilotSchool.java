@@ -4,59 +4,43 @@ import zovauto.company.Company;
 import zovauto.person.Pilot;
 import zovauto.person.RandomPerson;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
-public class PilotSchool {
-    private List<Pilot> available;
-    private static final int INITIAL_COUNT = 5;
-    private static final int REFRESH_ADD = 3;
-    private static final int MAX_SIZE = 8;
+public class PilotSchool extends AbstractListing<Pilot> {
 
     public PilotSchool() {
-        available = new ArrayList<>();
-        generateInitial();
+        super();
     }
 
-    private void generateInitial() {
-        for (int i = 0; i < INITIAL_COUNT; i++) {
-            available.add(RandomPerson.generatePilot());
+    @Override
+    protected List<Pilot> generateItems(int count) {
+        List<Pilot> pilots = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            pilots.add(RandomPerson.generatePilot());
         }
+        return pilots;
     }
 
-    public void refresh() {
-        for (int i = 0; i < REFRESH_ADD; i++) {
-            available.add(RandomPerson.generatePilot());
-        }
-        if (available.size() > MAX_SIZE) {
-            available = new ArrayList<>(available.subList(0, MAX_SIZE));
-        }
+    @Override protected int getInitialCount() { return 5; }
+    @Override protected int getRefreshCount() { return 3; }
+    @Override protected int getMaxSize()      { return 8; }
+
+    /**
+     * Возвращает пилотов, отсортированных по средним навыкам (лучшие первые).
+     */
+    public List<Pilot> getSorted() {
+        return items.stream()
+                .sorted(Comparator.comparingDouble(Pilot::getAverageSkill).reversed())
+                .toList();
     }
 
     public boolean hire(Company company, Pilot pilot) {
-        if (!available.contains(pilot)) return false;
+        if (!items.contains(pilot)) return false;
         if (company.hirePilot(pilot)) {
-            available.remove(pilot);
+            removeItem(pilot);
             return true;
         }
         return false;
-    }
-
-    public List<Pilot> getAvailable() {
-        return Collections.unmodifiableList(available);
-    }
-
-    public boolean isEmpty() {
-        return available.isEmpty();
-    }
-
-    public String display() {
-        if (available.isEmpty()) return "  Нет доступных пилотов.\n";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < available.size(); i++) {
-            sb.append(String.format("    %d) %s%n", i + 1, available.get(i)));
-        }
-        return sb.toString();
     }
 }

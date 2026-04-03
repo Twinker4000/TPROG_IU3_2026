@@ -3,7 +3,7 @@ package zovauto.company;
 import zovauto.auto.CarAssembler;
 import zovauto.auto.component.*;
 import zovauto.market.EngineerSchool;
-import zovauto.market.Market;
+import zovauto.market.ComponentMarket;
 import zovauto.market.PilotSchool;
 import zovauto.person.Engineer;
 import zovauto.person.Pilot;
@@ -33,11 +33,11 @@ public class BotCompany extends Company {
 
     //  ПОДГОТОВКА К ГОНКЕ 
 
-    public void prepareForRace(Market market, PilotSchool pilotSchool, EngineerSchool engineerSchool) {
+    public void prepareForRace(ComponentMarket componentMarket, PilotSchool pilotSchool, EngineerSchool engineerSchool) {
         ensurePilot(pilotSchool);
         ensureEngineer(engineerSchool);
         cleanupBrokenCars();
-        ensureCar(market);
+        ensureCar(componentMarket);
         autoRepair();
     }
 
@@ -70,7 +70,7 @@ public class BotCompany extends Company {
         }
     }
 
-    private void ensureCar(Market market) {
+    private void ensureCar(ComponentMarket componentMarket) {
         // Уже есть рабочий болид
         if (getCars().stream().anyMatch(c -> !c.hasDestroyedComponents())) return;
 
@@ -78,10 +78,10 @@ public class BotCompany extends Company {
         if (tryAssembleFromInventory()) return;
 
         // Продать лишние компоненты обратно на рынок
-        sellAllInventory(market);
+        sellAllInventory(componentMarket);
 
         // Купить совместимый набор
-        buyCompatibleSetAndAssemble(market);
+        buyCompatibleSetAndAssemble(componentMarket);
     }
 
     //  СБОРКА ИЗ ИНВЕНТАРЯ 
@@ -120,19 +120,19 @@ public class BotCompany extends Company {
 
     //  ПОКУПКА С РЫНКА 
 
-    private void sellAllInventory(Market market) {
+    private void sellAllInventory(ComponentMarket componentMarket) {
         for (Component c : new ArrayList<>(getInventory())) {
-            market.sell(this, c);
+            componentMarket.sell(this, c);
         }
     }
 
-    private boolean buyCompatibleSetAndAssemble(Market market) {
-        List<Chassis> marketChassis = new ArrayList<>(market.getTyped(Chassis.class));
-        List<Engine> marketEngines = new ArrayList<>(market.getTyped(Engine.class));
-        List<Transmission> marketTrans = new ArrayList<>(market.getTyped(Transmission.class));
-        List<Suspension> marketSusp = new ArrayList<>(market.getTyped(Suspension.class));
-        List<Tires> marketTires = new ArrayList<>(market.getTyped(Tires.class));
-        List<Aerodynamics> marketAero = new ArrayList<>(market.getTyped(Aerodynamics.class));
+    private boolean buyCompatibleSetAndAssemble(ComponentMarket componentMarket) {
+        List<Chassis> marketChassis = new ArrayList<>(componentMarket.getTyped(Chassis.class));
+        List<Engine> marketEngines = new ArrayList<>(componentMarket.getTyped(Engine.class));
+        List<Transmission> marketTrans = new ArrayList<>(componentMarket.getTyped(Transmission.class));
+        List<Suspension> marketSusp = new ArrayList<>(componentMarket.getTyped(Suspension.class));
+        List<Tires> marketTires = new ArrayList<>(componentMarket.getTyped(Tires.class));
+        List<Aerodynamics> marketAero = new ArrayList<>(componentMarket.getTyped(Aerodynamics.class));
 
         // Сортируем по цене (дешёвые сначала)
         marketChassis.sort(Comparator.comparingInt(Component::getPriceWithWear));
@@ -163,12 +163,12 @@ public class BotCompany extends Company {
                     if (!canAfford(total)) continue;
 
                     // Покупаем всё
-                    market.buy(this, ch);
-                    market.buy(this, en);
-                    market.buy(this, tr);
-                    market.buy(this, su);
-                    market.buy(this, ti);
-                    market.buy(this, ae);
+                    componentMarket.buy(this, ch);
+                    componentMarket.buy(this, en);
+                    componentMarket.buy(this, tr);
+                    componentMarket.buy(this, su);
+                    componentMarket.buy(this, ti);
+                    componentMarket.buy(this, ae);
 
                     CarAssembler car = assembleCar(ch, en, tr, su, ti, ae);
                     if (car != null) return true;

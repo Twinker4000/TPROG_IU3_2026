@@ -5,61 +5,55 @@ import zovauto.company.Company;
 import zovauto.person.Engineer;
 import zovauto.person.RandomPerson;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
-public class EngineerSchool {
-    private List<Engineer> available;
-    private static final int INITIAL_COUNT = 2;
-    private static final int REFRESH_ADD = 3;
-    private static final int MAX_SIZE = 8;
+public class EngineerSchool extends AbstractListing<Engineer> {
 
     public EngineerSchool() {
-        available = new ArrayList<>();
-        generateInitial();
+        super();
     }
 
-    private void generateInitial() {
-        for (int i = 0; i < INITIAL_COUNT; i++) {
-            available.add(RandomPerson.generateEngineer(EngineerSpec.MECHANIC));
-            available.add(RandomPerson.generateEngineer(EngineerSpec.ELECTRICIAN));
-            available.add(RandomPerson.generateEngineer(EngineerSpec.AERODYNAMICIST));
+    @Override
+    protected List<Engineer> generateItems(int count) {
+        List<Engineer> engineers = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            engineers.add(RandomPerson.generateEngineer(EngineerSpec.MECHANIC));
+            engineers.add(RandomPerson.generateEngineer(EngineerSpec.AERODYNAMICIST));
+            engineers.add(RandomPerson.generateEngineer(EngineerSpec.ELECTRICIAN));
         }
+        return engineers;
     }
 
-    public void refresh() {
-        for (int i = 0; i < REFRESH_ADD; i++) {
-            available.add(RandomPerson.generateEngineer(EngineerSpec.getRandom()));
-        }
-        if (available.size() > MAX_SIZE) {
-            available = new ArrayList<>(available.subList(0, MAX_SIZE));
-        }
+    @Override protected int getInitialCount() { return 5; }
+    @Override protected int getRefreshCount() { return 3; }
+    @Override protected int getMaxSize()      { return 8; }
+
+    /**
+     * Возвращает инженеров, отсортированных по навыку (лучшие первые).
+     */
+    public List<Engineer> getSorted() {
+        return items.stream()
+                .sorted(Comparator.comparingDouble(Engineer::getSkillLevel).reversed())
+                .toList();
+    }
+
+    /**
+     * Возвращает инженеров заданной специализации, отсортированных по навыку.
+     */
+    public List<Engineer> getBySpec(EngineerSpec spec) {
+        return items.stream()
+                .filter(e -> e.getSpecialization() == spec)
+                .sorted(Comparator.comparingDouble(Engineer::getSkillLevel).reversed())
+                .toList();
     }
 
     public boolean hire(Company company, Engineer engineer) {
-        if (!available.contains(engineer)) return false;
+        if (!items.contains(engineer)) return false;
         if (company.hireEngineer(engineer)) {
-            available.remove(engineer);
+            removeItem(engineer);
             return true;
         }
         return false;
-    }
-
-    public List<Engineer> getAvailable() {
-        return Collections.unmodifiableList(available);
-    }
-
-    public boolean isEmpty() {
-        return available.isEmpty();
-    }
-
-    public String display() {
-        if (available.isEmpty()) return "  Нет доступных инженеров.\n";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < available.size(); i++) {
-            sb.append(String.format("    %d) %s%n", i + 1, available.get(i)));
-        }
-        return sb.toString();
     }
 }

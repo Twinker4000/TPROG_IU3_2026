@@ -5,7 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import zovauto.company.BotCompany;
 import zovauto.market.EngineerSchool;
-import zovauto.market.Market;
+import zovauto.market.ComponentMarket;
 import zovauto.market.PilotSchool;
 
 import java.util.List;
@@ -16,14 +16,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("Бот-компания")
 public class BotCompanyTest {
-    private Market market;
+    private ComponentMarket componentMarket;
     private PilotSchool pilotSchool;
     private EngineerSchool engineerSchool;
 
     @BeforeEach
     void setUp() {
         // Общие ресурсы, из которых бот покупает
-        market = new Market();
+        componentMarket = new ComponentMarket();
         pilotSchool = new PilotSchool();
         engineerSchool = new EngineerSchool();
     }
@@ -33,7 +33,7 @@ public class BotCompanyTest {
     void botHiresPersonnel() {
         BotCompany bot = new BotCompany(5_000_000);
 
-        bot.prepareForRace(market, pilotSchool, engineerSchool);
+        bot.prepareForRace(componentMarket, pilotSchool, engineerSchool);
 
         assertFalse(bot.getPilots().isEmpty(),
                 "Бот должен нанять хотя бы одного пилота");
@@ -47,14 +47,14 @@ public class BotCompanyTest {
         // Достаточный бюджет для покупки всех компонентов
         BotCompany bot = new BotCompany(5_000_000);
 
-        bot.prepareForRace(market, pilotSchool, engineerSchool);
+        bot.prepareForRace(componentMarket, pilotSchool, engineerSchool);
 
         // Бот может не собрать из-за несовместимости — повторяем несколько раз
         // с разными ботами и рынками
         boolean anyBotReady = false;
         for (int i = 0; i < 10; i++) {
             BotCompany tryBot = new BotCompany(5_000_000);
-            Market freshMarket = new Market();
+            ComponentMarket freshMarket = new ComponentMarket();
             tryBot.prepareForRace(freshMarket, pilotSchool, engineerSchool);
             if (tryBot.canRace()) {
                 anyBotReady = true;
@@ -71,7 +71,7 @@ public class BotCompanyTest {
     void poorBotCannotPrepare() {
         BotCompany poorBot = new BotCompany(10); // бюджет = 10$
 
-        poorBot.prepareForRace(market, pilotSchool, engineerSchool);
+        poorBot.prepareForRace(componentMarket, pilotSchool, engineerSchool);
 
         // С бюджетом 10$ бот не может ничего купить
         assertTrue(poorBot.getCars().isEmpty(),
@@ -81,13 +81,13 @@ public class BotCompanyTest {
     @Test
     @DisplayName("Бот покупает компоненты с общего рынка (рынок уменьшается)")
     void botBuysFromSharedMarket() {
-        int marketSizeBefore = market.getAll().size();
+        int marketSizeBefore = componentMarket.size();
 
         BotCompany bot = new BotCompany(5_000_000);
-        bot.prepareForRace(market, pilotSchool, engineerSchool);
+        bot.prepareForRace(componentMarket, pilotSchool, engineerSchool);
 
         if (bot.canRace()) {
-            assertTrue(market.getAll().size() < marketSizeBefore,
+            assertTrue(componentMarket.size() < marketSizeBefore,
                     "После покупок бота рынок должен уменьшиться");
         }
     }
@@ -109,7 +109,7 @@ public class BotCompanyTest {
     @DisplayName("Бот разбирает сломанный болид и пытается собрать новый")
     void botHandlesBrokenCar() {
         BotCompany bot = new BotCompany(5_000_000);
-        Market freshMarket = new Market();
+        ComponentMarket freshMarket = new ComponentMarket();
 
         // Первая подготовка — бот собирает болид
         bot.prepareForRace(freshMarket, pilotSchool, engineerSchool);
@@ -135,10 +135,10 @@ public class BotCompanyTest {
     void botDoesNotHireDuplicatePilot() {
         BotCompany bot = new BotCompany(5_000_000);
 
-        bot.prepareForRace(market, pilotSchool, engineerSchool);
+        bot.prepareForRace(componentMarket, pilotSchool, engineerSchool);
         int pilotsAfterFirst = bot.getPilots().size();
 
-        bot.prepareForRace(market, pilotSchool, engineerSchool);
+        bot.prepareForRace(componentMarket, pilotSchool, engineerSchool);
         int pilotsAfterSecond = bot.getPilots().size();
 
         assertEquals(pilotsAfterFirst, pilotsAfterSecond,
