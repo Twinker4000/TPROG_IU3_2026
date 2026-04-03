@@ -6,6 +6,7 @@ import zovauto.auto.utils.EngineerSpec;
 import zovauto.person.Engineer;
 import zovauto.person.Pilot;
 import zovauto.race.RaceEntry;
+import zovauto.tests.TestFactory;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -108,6 +109,9 @@ public class Company {
         needed.forEach(inventory::remove);
         cars.add(car);
         return car;
+    }
+    public void cheatAddCar(){
+        cars.add(TestFactory.assembledCar());
     }
 
     public boolean disassembleCar(CarAssembler car) {

@@ -34,6 +34,8 @@ public class GameMenu {
         engineerSchool = new EngineerSchool();
         raceHistory = new ArrayList<>();
         running = true;
+
+//        player.cheatAddCar();
     }
 
     //  ГЛАВНЫЙ ЦИКЛ 
@@ -397,6 +399,14 @@ public class GameMenu {
             player.getLastAssemblyWarnings().forEach(w -> System.out.println("    ⚠ " + w));
         }
     }
+
+//    public boolean checkWarning(String string){
+//        if (!"OK".equals(aeroCheck)) {
+//            System.out.println("\n  ⚠ Предупреждение: " + aeroCheck);
+//            System.out.print("  Продолжить сборку? (1 — да / 0 — отмена): ");
+//            if (readInt("", 0, 1) == 0) return;
+//        }
+//    }
 
     private boolean checkInventoryForAssembly() {
         String[] types = {"Chassis", "Engine", "Transmission", "Suspension", "Tires", "Aerodynamics"};
