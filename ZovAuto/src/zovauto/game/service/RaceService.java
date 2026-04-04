@@ -4,9 +4,12 @@ import zovauto.auto.CarAssembler;
 import zovauto.auto.component.Component;
 import zovauto.company.BotCompany;
 import zovauto.company.Company;
+import zovauto.eldritch.TheUnfathomable;
+import zovauto.eldritch.TheUnfathomable.CurseReport;
 import zovauto.market.ComponentMarket;
 import zovauto.market.EngineerSchool;
 import zovauto.market.PilotSchool;
+import zovauto.person.Engineer;
 import zovauto.person.Pilot;
 import zovauto.race.*;
 
@@ -20,11 +23,6 @@ public class RaceService {
 
     // ======================= ПРОВЕРКИ =======================
 
-    /**
-     * Проверяет, готова ли компания к гонке.
-     * Возвращает список причин, по которым нельзя участвовать.
-     * Пустой список = можно гнать.
-     */
     public List<String> getNotReadyReasons(Company company) {
         List<String> reasons = new ArrayList<>();
         if (company.getCars().isEmpty()) {
@@ -32,14 +30,11 @@ public class RaceService {
         } else if (company.getCars().stream().allMatch(CarAssembler::hasDestroyedComponents)) {
             reasons.add("Нет исправных болидов");
         }
-        if (company.getPilots().isEmpty())   reasons.add("Нет пилота");
+        if (company.getPilots().isEmpty())    reasons.add("Нет пилота");
         if (company.getEngineers().isEmpty()) reasons.add("Нет инженера");
         return reasons;
     }
 
-    /**
-     * Возвращает компоненты болида с износом выше порога.
-     */
     public List<Component> getWornComponents(CarAssembler car, int wearThreshold) {
         List<Component> worn = new ArrayList<>();
         Component[] comps = {
@@ -54,9 +49,6 @@ public class RaceService {
 
     // ======================= ПОДГОТОВКА БОТОВ =======================
 
-    /**
-     * Перемешивает ботов и готовит каждого к гонке.
-     */
     public void prepareBots(List<BotCompany> bots, ComponentMarket market,
                             PilotSchool pilotSchool, EngineerSchool engineerSchool) {
         Collections.shuffle(bots);
@@ -67,18 +59,19 @@ public class RaceService {
 
     // ======================= ФОРМИРОВАНИЕ ЗАЯВОК =======================
 
-    /**
-     * Собирает список заявок: игрок + боты, которые готовы к гонке.
-     */
     public List<RaceEntry> buildEntries(Company player, CarAssembler playerCar,
-                                        Pilot playerPilot, List<BotCompany> bots) {
+                                        Pilot playerPilot, Engineer playerEngineer,
+                                        List<BotCompany> bots) {
+
         List<RaceEntry> entries = new ArrayList<>();
-        entries.add(player.createRaceEntry(playerCar, playerPilot));
+        entries.add(new RaceEntry(player.getName(), playerCar, playerPilot, playerEngineer));
+
         for (BotCompany bot : bots) {
             if (bot.canRace()) {
                 entries.add(bot.createRaceEntry(
                         bot.getCars().getFirst(),
-                        bot.getPilots().getFirst()
+                        bot.getPilots().getFirst(),
+                        bot.getEngineers().getFirst()
                 ));
             }
         }
@@ -87,19 +80,57 @@ public class RaceService {
 
     // ======================= СИМУЛЯЦИЯ =======================
 
-    /**
-     * Запускает симуляцию гонки и возвращает результаты.
-     */
     public List<RaceResult> runRace(List<RaceEntry> entries, Track track) {
         return RaceSimulator.simulateFullRace(entries, track);
     }
 
-    // ======================= ПРИЗЫ =======================
+    // ======================= НЕПОСТИЖИМОЕ =======================
 
     /**
-     * Начисляет призовые деньги компаниям по результатам гонки.
-     * Возвращает список строк: команда → сумма (только для тех, кто получил приз).
+     * Вызывает Непостижимое после гонки.
+     * Проклинает пилота и/или инженера игрока с шансом 25%.
      */
+    public CurseReport invokeUnfathomable(Pilot pilot, Engineer engineer) {
+        return TheUnfathomable.visit(pilot, engineer);
+    }
+
+    /**
+     * Проверяет результаты гонки — если пилот был принесён в жертву,
+     * уничтожает болид и удаляет пилота из команды.
+     * Возвращает true если жертва состоялась.
+     */
+    public boolean applyRaceSacrifices(List<RaceResult> results,
+                                       Company player,
+                                       CarAssembler car,
+                                       Pilot pilot) {
+        boolean sacrificed = results.stream()
+                .anyMatch(r -> r.isSacrificed()
+                        && r.getTeamName().equals(player.getName()));
+
+        if (!sacrificed) return false;
+
+        // Болид уходит к Ктулху — разбираем и уничтожаем инвентарь
+        player.disassembleCar(car);
+        new ArrayList<>(player.getInventory())
+                .forEach(player::removeFromInventory);
+
+        // Пилот исчезает
+        player.firePilot(pilot);
+
+        return true;
+    }
+
+    /**
+     * Уничтожает все компоненты в инвентаре (жертва Ктулху).
+     */
+    private void destroyAllInventory(Company player) {
+        // Копия чтобы не было ConcurrentModificationException
+        new ArrayList<>(player.getInventory())
+                .forEach(c -> player.removeFromInventory(c));
+    }
+
+    // ======================= ПРИЗЫ =======================
+
     public List<PrizeRecord> distributePrizes(List<RaceResult> results,
                                               Company player, List<BotCompany> bots) {
         List<PrizeRecord> awarded = new ArrayList<>();
@@ -118,18 +149,12 @@ public class RaceService {
 
     // ======================= ПОСТ-ГОНКА =======================
 
-    /**
-     * Возвращает болиды игрока с разрушенными компонентами.
-     */
     public List<CarAssembler> getDestroyedCars(Company player) {
         return player.getCars().stream()
                 .filter(CarAssembler::hasDestroyedComponents)
                 .toList();
     }
 
-    /**
-     * Обновляет рынок, школы после гонки.
-     */
     public void postRaceRefresh(ComponentMarket market,
                                 PilotSchool pilotSchool,
                                 EngineerSchool engineerSchool) {
@@ -148,10 +173,7 @@ public class RaceService {
                 .orElse(null);
     }
 
-    // ======================= ВЛОЖЕННЫЕ ТИПЫ =======================
+    // ======================= ЗАПИСИ =======================
 
-    /**
-     * Запись о выплате приза.
-     */
     public record PrizeRecord(String teamName, int position, int amount) {}
 }

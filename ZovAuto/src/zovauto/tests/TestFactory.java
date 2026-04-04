@@ -89,22 +89,15 @@ public class TestFactory {
     }
 
     //  ПОЛНЫЙ СОВМЕСТИМЫЙ НАБОР 
-    
-    public static CarAssembler assembledCar() {
-        Chassis ch = heavyPremiumChassis();
-        Engine en = atmosphericBudgetEngine();
-        Transmission tr = premiumTransmission();
-        Suspension su = mediumSuspension();
-        Tires ti = dryTires();
-        Aerodynamics ae = balancedAero();
 
+    public static CarAssembler assembledCar() {
         CarAssembler car = new CarAssembler();
-        car.setChassis(ch);
-        car.setEngine(en);
-        car.setTransmission(tr);
-        car.setSuspension(su);
-        car.setTires(ti);
-        car.setComponent(ae);
+        car.setChassis(heavyPremiumChassis());
+        car.setEngine(atmosphericBudgetEngine());
+        car.setTransmission(premiumTransmission());
+        car.setSuspension(mediumSuspension());
+        car.setTires(dryTires());
+        car.setComponent(balancedAero());
         return car;
     }
 
@@ -150,13 +143,13 @@ public class TestFactory {
     // Пилот с высоким wetSkill */
     public static Pilot wetPilot() {
         return new Pilot("Rain King", 50000,
-                60, 60, 60, 95, 30, 60);
+                60, 60, 60, 100, 30, 60);
     }
 
     // Пилот с низким wetSkill
     public static Pilot dryOnlyPilot() {
         return new Pilot("Dry Only", 50000,
-                60, 60, 60, 10, 30, 60);
+                60, 60, 60, 1, 30, 60);
     }
 
     // Пилот с высокой агрессией
@@ -177,6 +170,15 @@ public class TestFactory {
                 50, 50, 50, 50, 50, 50);
     }
 
+
+    /** Проклятый пилот. */
+    public static Pilot cursedPilot() {
+        Pilot p = new Pilot("Cursed", 30000, 50, 50, 50, 50, 50, 50);
+        p.curse();
+        return p;
+    }
+    // ======================= ИНЖЕНЕРЫ =======================
+
     // Инженер-механик с высоким навыком
     public static Engineer mechanic(double skill) {
         return new Engineer("Mechanic", 10000, EngineerSpec.MECHANIC, skill);
@@ -191,6 +193,21 @@ public class TestFactory {
     public static Engineer electrician(double skill) {
         return new Engineer("Elec", 10000, EngineerSpec.ELECTRICIAN, skill);
     }
+
+    /** Проклятый инженер-механик. */
+    public static Engineer cursedMechanic(double skill) {
+        Engineer e = new Engineer("Cursed Mech", 10000, EngineerSpec.MECHANIC, skill);
+        e.curse();
+        return e;
+    }
+
+    /** Проклятый аэродинамик. */
+    public static Engineer cursedAerodynamicist(double skill) {
+        Engineer e = new Engineer("Cursed Aero", 10000, EngineerSpec.AERODYNAMICIST, skill);
+        e.curse();
+        return e;
+    }
+
 
     // Дешёвый инженер для тестов бюджета
     public static Engineer cheapEngineer() {

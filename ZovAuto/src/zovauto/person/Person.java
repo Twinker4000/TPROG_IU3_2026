@@ -6,6 +6,7 @@ public abstract class Person {
     private String id;
     private String name;
     private int salary;
+    private boolean cursed;
 
     public Person(String name, int salary) {
         this.id = UUID.randomUUID().toString();
@@ -18,9 +19,14 @@ public abstract class Person {
     public String getId()   { return id; }
     public String getName() { return name; }
     public int getSalary()  { return salary; }
+    public boolean isCursed(){ return cursed; }
+
+    public void curse()  { this.cursed = true; }
+    public void uncurse(){ this.cursed = false; }
 
     @Override
     public String toString() {
-        return getRole() + " " + name + " [зарплата: " + salary + "$]";
+        return String.format("%s %s [зарплата: %s$] %s",
+                getRole(), name, salary, cursed ? " [ПРОКЛЯТ]" : "");
     }
 }

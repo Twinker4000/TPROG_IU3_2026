@@ -165,9 +165,9 @@ public class Company {
         return cars.stream().anyMatch(c -> !c.hasDestroyedComponents());
     }
 
-    public RaceEntry createRaceEntry(CarAssembler car, Pilot pilot) {
+    public RaceEntry createRaceEntry(CarAssembler car, Pilot pilot, Engineer engineer) {
         if (!cars.contains(car) || !pilots.contains(pilot)) return null;
-        return new RaceEntry(name, car, pilot, new ArrayList<>(engineers));
+        return new RaceEntry(name, car, pilot, engineer);
     }
 
     //  РЕМОНТ 

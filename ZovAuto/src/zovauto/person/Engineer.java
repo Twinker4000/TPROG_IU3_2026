@@ -19,7 +19,7 @@ public class Engineer extends Person {
 
     @Override
     public String getRole() {
-        return "Engineer";
+        return "Инженер";
     }
 
     public EngineerSpec getSpecialization() {
@@ -68,7 +68,7 @@ public class Engineer extends Person {
 
     public double getIncidentReductionFactor() {
         if (specialization != EngineerSpec.MECHANIC) return 0;
-        return skillLevel / 100.0 * 0.4;
+        return skillLevel / 100.0 * 0.4 * (isCursed() ? -1 : 1);
     }
 
     //  БОНУС К СКОРОСТИ В ПОВОРОТАХ (AERODYNAMICIST) 
@@ -89,7 +89,7 @@ public class Engineer extends Person {
             case LOW_DRAG       -> 0.8; // на низком сопротивлении меньше настраивать
         };
 
-        return baseBonus * profileMultiplier;
+        return baseBonus * profileMultiplier * (isCursed() ? -1 : 1) ;
     }
 
     //  БОНУС К МАКСИМАЛЬНОЙ СКОРОСТИ (ELECTRICIAN) 
@@ -110,7 +110,7 @@ public class Engineer extends Person {
             case ATMOSPHERIC  -> 0.7; // меньше электроники — меньше эффект
         };
 
-        return baseBonus * engineMultiplier;
+        return baseBonus * engineMultiplier * (isCursed() ? -1 : 1);
     }
 
     //  ОБЩИЙ БОНУС К ГОНКЕ 
@@ -124,7 +124,7 @@ public class Engineer extends Person {
             case MECHANIC -> getMechanicRaceBonus(weather);
             case AERODYNAMICIST -> getAerodynamicistSectionBonus(car, sectionType);
             case ELECTRICIAN -> getElectricianSectionBonus(car, sectionType);
-        };
+        } * (isCursed() ? -1 : 1);
     }
 
     // Бонус Механика в гонке:
@@ -135,40 +135,43 @@ public class Engineer extends Person {
         if (weather == zovauto.auto.utils.WeatherType.WET) {
             base *= 1.3; // в дождь надёжность важнее
         }
-        return base;
+        return isCursed() ? -base : base;
     }
 
     // Бонус Аэродинамика в гонке
 
     private double getAerodynamicistSectionBonus(CarAssembler car, zovauto.auto.utils.SectionType type) {
         double aeroBonus = getAeroBonus(car);
-        return switch (type) {
+        double bonus =  switch (type) {
             case TURN    -> aeroBonus;        // главная секция
             case DESCENT -> aeroBonus * 0.7;  // тоже важна прижимная сила
             case CLIMB   -> aeroBonus * 0.3;  // небольшой эффект
             case STRAIGHT -> aeroBonus * 0.1; // почти не помогает на прямых
         };
+        return isCursed() ? -bonus : bonus;
     }
 
     // Бонус Электронщика в гонке:
 
     private double getElectricianSectionBonus(CarAssembler car, zovauto.auto.utils.SectionType type) {
         double elecBonus = getElectricBonus(car);
-        return switch (type) {
+        double bonus = switch (type) {
             case STRAIGHT -> elecBonus;        // главная секция электронщика
             case CLIMB    -> elecBonus * 0.7;  // тяга на подъёме
             case DESCENT  -> elecBonus * 0.3;  // торможение двигателем
             case TURN     -> elecBonus * 0.1;  // почти не помогает в поворотах
         };
+        return isCursed() ? -bonus : bonus;
     }
 
     @Override
     public String toString() {
-        return String.format("%s %s | навык: %.0f | %d$", specialization,
-                getName(), skillLevel, getSalary());
+        String curse = isCursed() ? " [ПРОКЛЯТ]" : "";
+        return String.format("%s %s %s| навык: %.0f | %d$", specialization,
+                getName(), curse, skillLevel, getSalary());
     }
 
-
+    
 
     // ======================= РАСЧЁТ СТОИМОСТИ РЕМОНТА =======================
 

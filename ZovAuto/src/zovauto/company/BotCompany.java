@@ -7,6 +7,7 @@ import zovauto.market.ComponentMarket;
 import zovauto.market.PilotSchool;
 import zovauto.person.Engineer;
 import zovauto.person.Pilot;
+import zovauto.race.RaceEntry;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,6 +41,7 @@ public class BotCompany extends Company {
         ensureCar(componentMarket);
         autoRepair();
     }
+
 
     //  НАЙМ 
 

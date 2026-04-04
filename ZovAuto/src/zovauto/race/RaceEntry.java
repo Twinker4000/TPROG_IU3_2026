@@ -10,5 +10,5 @@ public record RaceEntry(
         String teamName,
         CarAssembler car,
         Pilot pilot,
-        List<Engineer> engineers
+        Engineer engineer
 ) {}

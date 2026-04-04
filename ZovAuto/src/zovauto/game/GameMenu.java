@@ -4,8 +4,11 @@ import zovauto.auto.CarAssembler;
 import zovauto.auto.component.*;
 import zovauto.company.BotCompany;
 import zovauto.company.Company;
+import zovauto.eldritch.Psychiatrist;
+import zovauto.eldritch.TheUnfathomable;
 import zovauto.game.service.AssemblyService;
 import zovauto.game.service.AssemblyService.CompatibilityCheck;
+import zovauto.game.service.PsychiatristService;
 import zovauto.game.service.RaceService;
 import zovauto.game.service.RaceService.PrizeRecord;
 import zovauto.game.service.RepairService;
@@ -15,6 +18,7 @@ import zovauto.market.ComponentMarket;
 import zovauto.market.EngineerSchool;
 import zovauto.market.PilotSchool;
 import zovauto.person.Engineer;
+import zovauto.person.Person;
 import zovauto.person.Pilot;
 import zovauto.race.*;
 
@@ -34,6 +38,7 @@ public class GameMenu {
     private final AssemblyService assemblyService;
     private final RepairService repairService;
     private final List<List<RaceResult>> raceHistory;
+    private final PsychiatristService psychiatristService;
     private boolean running;
 
     public GameMenu() {
@@ -48,6 +53,7 @@ public class GameMenu {
         this.assemblyService = new AssemblyService();
         this.repairService   = new RepairService();
         this.raceHistory     = new java.util.ArrayList<>();
+        this.psychiatristService = new PsychiatristService();
         this.running         = true;
 
         player.cheatAddCar();
@@ -60,7 +66,7 @@ public class GameMenu {
         while (running) {
             ui.printMainMenu(player.getName(), player.getBudget(),
                     player.getCars().size(), player.getPilots().size(), player.getEngineers().size());
-            processMainMenu(ui.readInt("Выбор: ", 0, 11));
+            processMainMenu(ui.readInt("Выбор: ", 0, 12));
         }
         ui.printGoodbye();
     }
@@ -77,7 +83,8 @@ public class GameMenu {
             case 8  -> handleViewTeam();
             case 9  -> handleViewBots();
             case 10 -> handleRaceHistory();
-            case 11 -> running = false;
+            case 11 -> handlePsychiatrist();
+            case 12 -> running = false;
         }
     }
 
@@ -92,10 +99,27 @@ public class GameMenu {
         CarAssembler car = selectReadyCar();
         if (car == null) return;
 
-        if (!confirmWornComponents(car)) return;
-
         Pilot pilot = ui.selectFromList("Выберите пилота:", player.getPilots());
         if (pilot == null) return;
+
+        // Предупреждаем — но не блокируем, жертва случится на первом круге
+        if (pilot.isCursed()) {
+            ui.warnAndAsk(
+                    "Пилот " + pilot.getName()
+                            + " ПРОКЛЯТ! На первом круге он уведёт болид к Ктулху!",
+                    "Всё равно выпустить в гонку?");
+        }
+
+        Engineer engineer = ui.selectFromList("Выберите инженера:", player.getEngineers());
+        if (engineer == null) return;
+
+        if (engineer.isCursed()) {
+            ui.warnAndAsk(
+                    "Инженер " + engineer.getName() + " ПРОКЛЯТ! Он будет вредить!",
+                    "Всё равно взять в гонку?");
+        }
+
+        if (!confirmWornComponents(car)) return;
 
         Track track = ui.selectFromList("Выберите трассу:", RandomTrack.generatePool(3));
         if (track == null) return;
@@ -103,9 +127,10 @@ public class GameMenu {
         ui.printTrack(track);
         raceService.prepareBots(bots, componentMarket, pilotSchool, engineerSchool);
 
-        List<RaceEntry> entries = raceService.buildEntries(player, car, pilot, bots);
+        List<RaceEntry> entries = raceService.buildEntries(player, car, pilot, engineer, bots);
         ui.printRaceStart();
 
+        // Гонка — проклятый пилот жертвуется внутри симулятора на круге 1
         List<RaceResult> results = raceService.runRace(entries, track);
         ui.printRaceResults(results);
 
@@ -114,6 +139,21 @@ public class GameMenu {
 
         raceHistory.add(results);
         raceService.postRaceRefresh(componentMarket, pilotSchool, engineerSchool);
+
+        // Применяем последствия жертвы после гонки
+        boolean sacrificed = raceService.applyRaceSacrifices(results, player, car, pilot);
+        if (sacrificed) {
+            ui.printPilotSacrificed(pilot.getName());
+        }
+
+        // Непостижимое — только если пилот не был принесён в жертву
+        if (!sacrificed) {
+            TheUnfathomable.CurseReport curseReport = raceService.invokeUnfathomable(pilot, engineer);
+            if (curseReport.anyNewCurse()) {
+                ui.printCurseEvent(curseReport);
+            }
+        }
+
         ui.printDestroyedCarsWarning(raceService.getDestroyedCars(player).size());
     }
 
@@ -436,5 +476,58 @@ public class GameMenu {
     private void handleRaceHistory() {
         ui.printHeader("СТАТИСТИКА ГОНОК");
         ui.printRaceHistory(raceHistory);
+    }
+
+    // ======================== 11. ПСИХИАТР =========================
+
+    private void handlePsychiatrist() {
+        ui.printHeader("ПСИХИАТРИЧЕСКАЯ КЛИНИКА");
+
+        if (!psychiatristService.hasCursed(player)) {
+            ui.printNoCursed();
+            return;
+        }
+
+        while (true) {
+            ui.printPsychiatristMenu();
+            switch (ui.readInt("Выбор: ", 0, 2)) {
+                case 0 -> { return; }
+                case 1 -> handleTreatPilot();
+                case 2 -> handleTreatEngineer();
+            }
+        }
+    }
+
+    private void handleTreatPilot() {
+        List<Pilot> cursed = psychiatristService.getCursedPilots(player);
+        ui.printCursedList(cursed);
+        if (cursed.isEmpty()) return;
+
+        Pilot pilot = ui.selectFromList("Выберите пилота для лечения:", cursed);
+        if (pilot == null) return;
+
+        handleTreatPerson(pilot);
+    }
+
+    private void handleTreatEngineer() {
+        List<Engineer> cursed = psychiatristService.getCursedEngineers(player);
+        ui.printCursedList(cursed);
+        if (cursed.isEmpty()) return;
+
+        Engineer engineer = ui.selectFromList("Выберите инженера для лечения:", cursed);
+        if (engineer == null) return;
+
+        handleTreatPerson(engineer);
+    }
+
+    private void handleTreatPerson(Person person) {
+        Psychiatrist.TreatmentPlan[] plans = psychiatristService.getPlans();
+        ui.printTreatmentPlans(plans);
+
+        int idx = ui.readInt("Выбор метода (0 — отмена): ", 0, plans.length);
+        if (idx == 0) return;
+
+        Psychiatrist.TreatmentResult result = psychiatristService.treat(person, plans[idx - 1], player);
+        ui.printTreatmentResult(result);
     }
 }

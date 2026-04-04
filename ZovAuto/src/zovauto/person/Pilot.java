@@ -35,7 +35,8 @@ public class Pilot extends Person {
 
     @Override
     public String toString() {
-        return String.format("%s %s | SPD:%.0f COR:%.0f CON:%.0f WET:%.0f AGR:%.0f EXP:%.0f | %d$",
-                getRole(), getName(), speed, cornering, consistency, wetSkill, aggression, experience, getSalary());
+        String curse = isCursed() ? " [ПРОКЛЯТ]" : "";
+        return String.format("%s %s %s| SPD:%.0f COR:%.0f CON:%.0f WET:%.0f AGR:%.0f EXP:%.0f | %d$",
+                getRole(), getName(), curse, speed, cornering, consistency, wetSkill, aggression, experience, getSalary());
     }
 }

@@ -4,6 +4,8 @@ import zovauto.auto.CarAssembler;
 import zovauto.auto.component.Component;
 import zovauto.company.BotCompany;
 import zovauto.company.Company;
+import zovauto.eldritch.Psychiatrist;
+import zovauto.eldritch.TheUnfathomable;
 import zovauto.game.service.AssemblyService.CompatibilityCheck;
 import zovauto.game.service.RaceService.PrizeRecord;
 import zovauto.game.service.RepairService.RepairItem;
@@ -139,7 +141,8 @@ public class GameUI {
         System.out.println("  8) Моя команда");
         System.out.println("  9) Другие команды");
         System.out.println(" 10) Статистика гонок");
-        System.out.println(" 11) Выход");
+        System.out.println(" 11) Психиатрическая клиника");
+        System.out.println(" 12) Выход");
         System.out.println("══════════════════════════════════════════");
     }
 
@@ -458,5 +461,82 @@ public class GameUI {
         if (budget >= price) return true;
         System.out.printf("  Недостаточно средств! Нужно: %,d$, есть: %,.0f$%n", price, budget);
         return false;
+    }
+
+    // ======================= НЕПОСТИЖИМОЕ =======================
+
+    public void printCurseEvent(TheUnfathomable.CurseReport report) {
+        System.out.println();
+        System.out.println("  ╔══════════════════════════════════════════╗");
+        System.out.println("  ║   Н Е П О С Т И Ж И М О Е  П Р И Ш Л О   ║");
+        System.out.println("  ╚══════════════════════════════════════════╝");
+        if (report.pilotNewlyCursed()) {
+            System.out.printf("  !! Пилот %s был проклят!%n", report.pilotName());
+            System.out.println("     В НАЧАЛЕ следующей гонки он уведёт болид к Ктулху!");
+            System.out.println("     Срочно обратитесь к психиатру!");
+        }
+        if (report.engineerNewlyCursed()) {
+            System.out.printf("  !! Инженер %s был проклят!%n", report.engineerName());
+            System.out.println("     Теперь он будет вредить вместо помощи!");
+        }
+        if (!report.anyNewCurse()) {
+            System.out.println("  Непостижимое прошло мимо... на этот раз.");
+        }
+    }
+
+    public void printPilotSacrificed(String pilotName) {
+        System.out.println();
+        System.out.println("  ╔══════════════════════════════════════════╗");
+        System.out.printf ("  ║  КТУЛХУ ПРИНЯЛ ЖЕРТВУ                    ║%n");
+        System.out.println("  ╚══════════════════════════════════════════╝");
+        System.out.printf("  Пилот %s и болид унесены в бездну!%n", pilotName);
+        System.out.println("  Болид и пилот исчезли из вашего ростера.");
+    }
+
+// ======================= ПСИХИАТРИЧЕСКАЯ КЛИНИКА =======================
+
+    public void printPsychiatristMenu() {
+        System.out.println("  1) Лечить пилота");
+        System.out.println("  2) Лечить инженера");
+        System.out.println("  0) Назад");
+    }
+
+    public void printCursedList(List<? extends zovauto.person.Person> cursed) {
+        if (cursed.isEmpty()) {
+            System.out.println("  Нет проклятых в этой категории.");
+            return;
+        }
+        System.out.println("\n  ╔══════════════ ПРОКЛЯТЫЕ ══════════════════╗");
+        for (int i = 0; i < cursed.size(); i++) {
+            System.out.printf("  ║  %2d) %s%n", i + 1, cursed.get(i));
+        }
+        System.out.println("  ╚══════════════════════════════════════════╝");
+    }
+
+    public void printTreatmentPlans(Psychiatrist.TreatmentPlan[] plans) {
+        System.out.println("\n  Выберите метод лечения:");
+        for (int i = 0; i < plans.length; i++) {
+            System.out.printf("    %d) %s%n", i + 1, plans[i]);
+        }
+        System.out.println("    0) Отмена");
+    }
+
+    public void printTreatmentResult(Psychiatrist.TreatmentResult result) {
+        System.out.println();
+        if (!result.paid()) {
+            printError(result.message());
+            return;
+        }
+        System.out.printf("  Оплачено: %,d$%n", result.costPaid());
+        if (result.success()) {
+            System.out.println("  ✓ " + result.message());
+        } else {
+            System.out.println("  ✗ " + result.message());
+            System.out.println("    Попробуйте более дорогой курс лечения.");
+        }
+    }
+
+    public void printNoCursed() {
+        System.out.println("  В вашей команде нет проклятых. Непостижимое ещё не добралось до вас.");
     }
 }
