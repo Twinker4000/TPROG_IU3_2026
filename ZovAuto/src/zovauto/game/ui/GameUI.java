@@ -4,15 +4,23 @@ import zovauto.auto.CarAssembler;
 import zovauto.auto.component.Component;
 import zovauto.company.BotCompany;
 import zovauto.company.Company;
-import zovauto.eldritch.Psychiatrist;
-import zovauto.eldritch.TheUnfathomable;
 import zovauto.game.service.AssemblyService.CompatibilityCheck;
 import zovauto.game.service.RaceService.PrizeRecord;
 import zovauto.game.service.RepairService.RepairItem;
-import zovauto.person.Engineer;
-import zovauto.person.Pilot;
 import zovauto.race.RaceResult;
 import zovauto.race.Track;
+import zovauto.save.SaveSlot;
+import zovauto.survival.ArmedCar;
+import zovauto.survival.AttackResult;
+import zovauto.survival.SurvivalEntry;
+import zovauto.survival.SurvivalRace;
+import zovauto.survival.SurvivalService;
+import zovauto.eldritch.TheUnfathomable;
+import zovauto.eldritch.Psychiatrist;
+import zovauto.person.Engineer;
+import zovauto.person.Person;
+import zovauto.person.Pilot;
+import zovauto.weapon.Weapon;
 
 import java.util.List;
 import java.util.Map;
@@ -71,6 +79,25 @@ public class GameUI {
         return idx == 0 ? null : items.get(idx - 1);
     }
 
+    public String readPlayerName() {
+        System.out.println("\n  Введите ваше имя (для привязки сохранений):");
+        while (true) {
+            System.out.print("  Имя: ");
+            String name = scanner.nextLine().trim();
+            if (!name.isBlank()) return name;
+            System.out.println("  Имя не может быть пустым.");
+        }
+    }
+
+    public String readNonBlankString(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String value = scanner.nextLine().trim();
+            if (!value.isBlank()) return value;
+            System.out.println("  Значение не может быть пустым.");
+        }
+    }
+
     // ======================= БАЗОВЫЙ ВЫВОД =======================
 
     public <T> void printNumbered(List<T> items) {
@@ -91,7 +118,7 @@ public class GameUI {
         System.out.println("\n─── " + title + " ───");
     }
 
-    public void printLine(String text) {
+    public void println(String text) {
         System.out.println(text);
     }
 
@@ -100,7 +127,7 @@ public class GameUI {
     }
 
     public void printSuccess(String message) {
-        System.out.println("  " + message);
+        System.out.println("  ✓ " + message);
     }
 
     public void printError(String message) {
@@ -123,13 +150,19 @@ public class GameUI {
         System.out.println("До встречи на трассе!");
     }
 
+    public void printSessionInfo(String playerName, Track track) {
+        System.out.printf("%n  Игрок: %s | Трек сессии: %s%n",
+                playerName, track != null ? track.getName() : "не выбран");
+    }
+
     // ======================= ГЛАВНОЕ МЕНЮ =======================
 
     public void printMainMenu(String teamName, double budget,
                               int cars, int pilots, int engineers) {
         System.out.println("\n══════════════════════════════════════════");
         System.out.printf(" %s | Бюджет: %,.0f$%n", teamName, budget);
-        System.out.printf(" Болиды: %d | Пилоты: %d | Инженеры: %d%n", cars, pilots, engineers);
+        System.out.printf(" Болиды: %d | Пилоты: %d | Инженеры: %d%n",
+                cars, pilots, engineers);
         System.out.println("══════════════════════════════════════════");
         System.out.println("  1) Начать гонку");
         System.out.println("  2) Рынок комплектующих");
@@ -142,8 +175,60 @@ public class GameUI {
         System.out.println("  9) Другие команды");
         System.out.println(" 10) Статистика гонок");
         System.out.println(" 11) Психиатрическая клиника");
-        System.out.println(" 12) Выход");
+        System.out.println(" 12) Магазин оружия");
+        System.out.println(" 13) Вооружить болид");
+        System.out.println(" 14) Режим выживания");
+        System.out.println(" 15) Сохранить игру");
+        System.out.println(" 16) Выход");
         System.out.println("══════════════════════════════════════════");
+    }
+
+    // ======================= СОХРАНЕНИЯ =======================
+
+    public void printSaveSlots(List<SaveSlot> slots) {
+        System.out.println("\n  ╔══════════════ СОХРАНЕНИЯ ══════════════════╗");
+        for (int i = 0; i < slots.size(); i++) {
+            System.out.printf("  ║  %2d) %s%n", i + 1, slots.get(i));
+        }
+        System.out.println("  ╚══════════════════════════════════════════╝");
+    }
+
+    public void printSaveSuccess(String slotName) {
+        System.out.printf("  ✓ Игра сохранена: %s%n", slotName);
+    }
+
+    public void printAutoSaveNotice(String trigger) {
+        String label = switch (trigger) {
+            case "after_race"     -> "после гонки";
+            case "after_assembly" -> "после сборки болида";
+            default               -> trigger;
+        };
+        System.out.printf("  [Автосохранение %s]%n", label);
+    }
+
+    // ======================= РЕДАКТОР ТРЕКОВ =======================
+
+    public void printTrackEditorMenu(int trackCount) {
+        System.out.printf("  Пользовательских треков: %d%n", trackCount);
+        System.out.println("  1) Создать трек");
+        System.out.println("  2) Редактировать трек");
+        System.out.println("  3) Удалить трек");
+        System.out.println("  4) Просмотреть трек");
+        System.out.println("  0) Назад");
+    }
+
+    public void printTrackCreated(Track track) {
+        System.out.println("  ✓ Трек создан:");
+        System.out.println(track.toDetailedString());
+    }
+
+    public void printTrackUpdated(Track track) {
+        System.out.println("  ✓ Трек обновлён:");
+        System.out.println(track.toDetailedString());
+    }
+
+    public void printSectionProgress(int count) {
+        System.out.printf("%n  Секций добавлено: %d (макс 20)%n", count);
     }
 
     // ======================= РЫНОК =======================
@@ -318,6 +403,75 @@ public class GameUI {
         System.out.println("     Разберите его и замените разрушенные компоненты.");
     }
 
+    // ======================= НЕПОСТИЖИМОЕ =======================
+
+    public void printCurseEvent(TheUnfathomable.CurseReport report) {
+        System.out.println("\n  ╔══════════════════════════════════════════╗");
+        System.out.println("  ║   Н Е П О С Т И Ж И М О Е  П Р И Ш Л О  ║");
+        System.out.println("  ╚══════════════════════════════════════════╝");
+        if (report.pilotNewlyCursed()) {
+            System.out.printf("  !! Пилот %s был проклят!%n", report.pilotName());
+            System.out.println("     В НАЧАЛЕ следующей гонки он уведёт болид к Ктулху!");
+        }
+        if (report.engineerNewlyCursed()) {
+            System.out.printf("  !! Инженер %s был проклят!%n", report.engineerName());
+            System.out.println("     Теперь он будет вредить вместо помощи!");
+        }
+        if (!report.anyNewCurse()) {
+            System.out.println("  Непостижимое прошло мимо... на этот раз.");
+        }
+    }
+
+    public void printPilotSacrificed(String pilotName) {
+        System.out.println("\n  ╔══════════════════════════════════════════╗");
+        System.out.println("  ║       КТУЛХУ ПРИНЯЛ ЖЕРТВУ               ║");
+        System.out.println("  ╚══════════════════════════════════════════╝");
+        System.out.printf("  Пилот %s и болид унесены в бездну!%n", pilotName);
+    }
+
+    // ======================= ПСИХИАТР =======================
+
+    public void printPsychiatristMenu() {
+        System.out.println("  1) Лечить пилота");
+        System.out.println("  2) Лечить инженера");
+        System.out.println("  0) Назад");
+    }
+
+    public void printCursedList(List<? extends Person> cursed) {
+        if (cursed.isEmpty()) {
+            System.out.println("  Нет проклятых в этой категории.");
+            return;
+        }
+        System.out.println("\n  ╔══════════════ ПРОКЛЯТЫЕ ══════════════════╗");
+        for (int i = 0; i < cursed.size(); i++) {
+            System.out.printf("  ║  %2d) %s%n", i + 1, cursed.get(i));
+        }
+        System.out.println("  ╚══════════════════════════════════════════╝");
+    }
+
+    public void printTreatmentPlans(Psychiatrist.TreatmentPlan[] plans) {
+        System.out.println("\n  Выберите метод лечения:");
+        for (int i = 0; i < plans.length; i++) {
+            System.out.printf("    %d) %s%n", i + 1, plans[i]);
+        }
+        System.out.println("    0) Отмена");
+    }
+
+    public void printTreatmentResult(Psychiatrist.TreatmentResult result) {
+        System.out.println();
+        if (!result.paid()) {
+            printError(result.message());
+            return;
+        }
+        System.out.printf("  Оплачено: %,d$%n", result.costPaid());
+        if (result.success()) System.out.println("  ✓ " + result.message());
+        else                  System.out.println("  ✗ " + result.message());
+    }
+
+    public void printNoCursed() {
+        System.out.println("  В вашей команде нет проклятых.");
+    }
+
     // ======================= СБОРКА =======================
 
     public void printInventoryCheck(Map<String, Integer> counts) {
@@ -370,11 +524,6 @@ public class GameUI {
     }
 
     // ======================= РЕМОНТ =======================
-
-    public void printRepairMenu() {
-        System.out.println("  1) Выбрать болид для ремонта");
-        System.out.println("  0) Назад");
-    }
 
     public void printRepairPlan(List<RepairItem> plan, String mechanicName,
                                 double mechanicSkill, int totalCost, double budget) {
@@ -455,88 +604,118 @@ public class GameUI {
         }
     }
 
+    // ======================= ОРУЖИЕ =======================
+
+    public void printWeaponShopMenu(double budget) {
+        System.out.printf("  Бюджет: %,.0f$%n", budget);
+        System.out.println("  1) Посмотреть оружие");
+        System.out.println("  2) Купить оружие");
+        System.out.println("  3) Продать оружие");
+        System.out.println("  0) Назад");
+    }
+
+    public void printWeaponList(List<? extends Weapon> weapons) {
+        if (weapons.isEmpty()) { printEmpty(); return; }
+        System.out.println("\n  ╔══════════════════ ОРУЖИЕ ══════════════════╗");
+        for (int i = 0; i < weapons.size(); i++) {
+            System.out.printf("  ║  %2d) %s%n", i + 1, weapons.get(i));
+        }
+        System.out.println("  ╚══════════════════════════════════════════╝");
+    }
+
+    public void printWeaponDetail(Weapon weapon) {
+        System.out.println(weapon.toDetailedString());
+    }
+
+    public void printArmCarMenu() {
+        System.out.println("  1) Установить оружие на болид");
+        System.out.println("  2) Снять оружие с болида");
+        System.out.println("  3) Посмотреть вооружённые болиды");
+        System.out.println("  0) Назад");
+    }
+
+    public void printArmedCars(List<ArmedCar> cars) {
+        System.out.println("\n  ╔════════════ ВООРУЖЁННЫЕ БОЛИДЫ ════════════╗");
+        for (int i = 0; i < cars.size(); i++) {
+            System.out.printf("  ║  %d) %s%n", i + 1, cars.get(i));
+            cars.get(i).getAllWeapons()
+                    .forEach(w -> System.out.printf("  ║     • %s%n", w));
+        }
+        System.out.println("  ╚══════════════════════════════════════════╝");
+    }
+
+    // ======================= РЕЖИМ ВЫЖИВАНИЯ =======================
+
+    public void printSurvivalEntries(List<SurvivalEntry> entries) {
+        System.out.println("\n  ╔════════════ УЧАСТНИКИ ══════════════════════╗");
+        for (int i = 0; i < entries.size(); i++) {
+            System.out.printf("  ║  %d) %s%n", i + 1, entries.get(i));
+        }
+        System.out.println("  ╚══════════════════════════════════════════╝");
+    }
+
+    public void printSurvivalStatus(SurvivalRace race) {
+        System.out.printf("%n  ══ ХОД %d/%d ══════════════════════════════%n",
+                race.getTurnNumber(), race.getMaxTurns());
+        List<SurvivalEntry> standings = race.getStandings();
+        for (int i = 0; i < standings.size(); i++) {
+            SurvivalEntry e = standings.get(i);
+            int progress = race.getProgress(e.getTeamName());
+            System.out.printf("  P%d %-20s %5d / %d м%n",
+                    i + 1, e.getTeamName(), progress, race.getTrackLength());
+        }
+    }
+
+    public void printSurvivalActionMenu(boolean hasWeapon) {
+        System.out.println("\n  Ваше действие:");
+        System.out.println("  1) Попытаться обогнать");
+        if (hasWeapon) System.out.println("  2) Атаковать");
+        System.out.println("  3) Сохранить и выйти");
+    }
+
+    public void printOvertakeResult(boolean success, double chance) {
+        if (success)
+            System.out.printf("  ✓ Обгон удался! (шанс был %.0f%%)%n", chance * 100);
+        else
+            System.out.printf("  ✗ Обгон не удался. (шанс был %.0f%%)%n", chance * 100);
+    }
+
+    public void printAttackResult(AttackResult result) {
+        System.out.println(result);
+    }
+
+    public void printBotTurnEvents(List<SurvivalService.TurnEvent> events) {
+        if (events.isEmpty()) return;
+        System.out.println("\n  — Ходы соперников —");
+        for (SurvivalService.TurnEvent e : events) {
+            if (e.isOvertake()) {
+                System.out.printf("  %s: %s%n", e.teamName(), e.overtakeDescription());
+            } else if (e.attacks() != null) {
+                e.attacks().forEach(a -> System.out.println("  " + a));
+            }
+        }
+    }
+
+    public void printSurvivalVictory(String reason) {
+        System.out.println("\n  ╔══════════════════════════════════════════╗");
+        System.out.println("  ║              П О Б Е Д А !              ║");
+        System.out.println("  ╚══════════════════════════════════════════╝");
+        System.out.println("  " + reason);
+    }
+
+    public void printSurvivalDefeat(String reason) {
+        System.out.println("\n  ╔══════════════════════════════════════════╗");
+        System.out.println("  ║           П О Р А Ж Е Н И Е             ║");
+        System.out.println("  ╚══════════════════════════════════════════╝");
+        System.out.println("  " + reason);
+    }
+
     // ======================= УТИЛИТЫ =======================
 
     private boolean checkAfford(int price, double budget) {
         if (budget >= price) return true;
-        System.out.printf("  Недостаточно средств! Нужно: %,d$, есть: %,.0f$%n", price, budget);
+        System.out.printf("  Недостаточно средств! Нужно: %,d$, есть: %,.0f$%n",
+                price, budget);
         return false;
-    }
-
-    // ======================= НЕПОСТИЖИМОЕ =======================
-
-    public void printCurseEvent(TheUnfathomable.CurseReport report) {
-        System.out.println();
-        System.out.println("  ╔══════════════════════════════════════════╗");
-        System.out.println("  ║   Н Е П О С Т И Ж И М О Е  П Р И Ш Л О   ║");
-        System.out.println("  ╚══════════════════════════════════════════╝");
-        if (report.pilotNewlyCursed()) {
-            System.out.printf("  !! Пилот %s был проклят!%n", report.pilotName());
-            System.out.println("     В НАЧАЛЕ следующей гонки он уведёт болид к Ктулху!");
-            System.out.println("     Срочно обратитесь к психиатру!");
-        }
-        if (report.engineerNewlyCursed()) {
-            System.out.printf("  !! Инженер %s был проклят!%n", report.engineerName());
-            System.out.println("     Теперь он будет вредить вместо помощи!");
-        }
-        if (!report.anyNewCurse()) {
-            System.out.println("  Непостижимое прошло мимо... на этот раз.");
-        }
-    }
-
-    public void printPilotSacrificed(String pilotName) {
-        System.out.println();
-        System.out.println("  ╔══════════════════════════════════════════╗");
-        System.out.printf ("  ║  КТУЛХУ ПРИНЯЛ ЖЕРТВУ                    ║%n");
-        System.out.println("  ╚══════════════════════════════════════════╝");
-        System.out.printf("  Пилот %s и болид унесены в бездну!%n", pilotName);
-        System.out.println("  Болид и пилот исчезли из вашего ростера.");
-    }
-
-// ======================= ПСИХИАТРИЧЕСКАЯ КЛИНИКА =======================
-
-    public void printPsychiatristMenu() {
-        System.out.println("  1) Лечить пилота");
-        System.out.println("  2) Лечить инженера");
-        System.out.println("  0) Назад");
-    }
-
-    public void printCursedList(List<? extends zovauto.person.Person> cursed) {
-        if (cursed.isEmpty()) {
-            System.out.println("  Нет проклятых в этой категории.");
-            return;
-        }
-        System.out.println("\n  ╔══════════════ ПРОКЛЯТЫЕ ══════════════════╗");
-        for (int i = 0; i < cursed.size(); i++) {
-            System.out.printf("  ║  %2d) %s%n", i + 1, cursed.get(i));
-        }
-        System.out.println("  ╚══════════════════════════════════════════╝");
-    }
-
-    public void printTreatmentPlans(Psychiatrist.TreatmentPlan[] plans) {
-        System.out.println("\n  Выберите метод лечения:");
-        for (int i = 0; i < plans.length; i++) {
-            System.out.printf("    %d) %s%n", i + 1, plans[i]);
-        }
-        System.out.println("    0) Отмена");
-    }
-
-    public void printTreatmentResult(Psychiatrist.TreatmentResult result) {
-        System.out.println();
-        if (!result.paid()) {
-            printError(result.message());
-            return;
-        }
-        System.out.printf("  Оплачено: %,d$%n", result.costPaid());
-        if (result.success()) {
-            System.out.println("  ✓ " + result.message());
-        } else {
-            System.out.println("  ✗ " + result.message());
-            System.out.println("    Попробуйте более дорогой курс лечения.");
-        }
-    }
-
-    public void printNoCursed() {
-        System.out.println("  В вашей команде нет проклятых. Непостижимое ещё не добралось до вас.");
     }
 }

@@ -2,9 +2,13 @@ package zovauto.auto.component;
 
 import zovauto.auto.utils.ComponentGrade;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.UUID;
 
-public abstract class Component {
+public abstract class Component implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String id;             // Идентификатор детали
     private double price;          // Цена
     private ComponentGrade grade;    // BUDGET, STANDARD, PREMIUM

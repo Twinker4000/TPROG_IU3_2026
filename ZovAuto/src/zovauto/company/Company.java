@@ -8,11 +8,15 @@ import zovauto.person.Pilot;
 import zovauto.race.RaceEntry;
 import zovauto.tests.TestFactory;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Company {
+public class Company implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String name;
     private double budget;
     private double reputation;
@@ -110,8 +114,9 @@ public class Company {
         cars.add(car);
         return car;
     }
-    public void cheatAddCar(){
-        cars.add(TestFactory.assembledCar());
+
+    public void cheatAddCar(CarAssembler car) {
+        cars.add(car);
     }
 
     public boolean disassembleCar(CarAssembler car) {

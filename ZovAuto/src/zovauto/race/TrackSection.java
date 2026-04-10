@@ -2,7 +2,12 @@ package zovauto.race;
 
 import zovauto.auto.utils.SectionType;
 
-public class TrackSection {
+import java.io.Serial;
+import java.io.Serializable;
+
+public class TrackSection implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private SectionType type;
     private double length;     // метры
     private double difficulty; // 1-10

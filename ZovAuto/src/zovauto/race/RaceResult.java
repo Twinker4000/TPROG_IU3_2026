@@ -1,9 +1,13 @@
 package zovauto.race;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RaceResult {
+public class RaceResult implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String teamName;
     private String pilotName;
     private double totalTime;     // секунды

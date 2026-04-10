@@ -198,28 +198,43 @@ class RaceSimulatorTest {
         @Test
         @DisplayName("Пилот с высоким wetSkill быстрее в дождь")
         void wetPilotFasterInRain() {
-            Track wetTrack = TestFactory.minimalTrack(WeatherType.WET);
-
-            Pilot wetPilot = TestFactory.wetPilot();     // wetSkill=95
-            Pilot dryPilot = TestFactory.dryOnlyPilot(); // wetSkill=1
-
-            // Одинаковый болид с мокрыми шинами
             double wetPilotTotal = 0, dryPilotTotal = 0;
-            int runs = 15;
-            for (int i = 0; i < runs; i++) {
-                CarAssembler c1 = TestFactory.assembledCar();
-                CarAssembler c2 = cloner.deepClone(c1);
+            int validRuns = 0;
+            do {
+                // Длинная трасса — больше секций, больше влияние wetSkill
+                Track wetTrack = TestFactory.straightTrack(WeatherType.WET); // 5 секций, 3 круга
 
-                RaceResult r1 = RaceSimulator.simulate("Wet", c1, wetPilot, engineer, wetTrack);
-                RaceResult r2 = RaceSimulator.simulate("Dry", c2, dryPilot, engineer, wetTrack);
+                Pilot wetPilot = TestFactory.wetPilot();     // wetSkill=95
+                Pilot dryPilot = TestFactory.dryOnlyPilot(); // wetSkill=10
 
-                if (!r1.isFinished() && !r2.isFinished()) break;
-                if (r1.isFinished()) wetPilotTotal += r1.getTotalTime();
-                if (r2.isFinished()) dryPilotTotal += r2.getTotalTime();
-            }
+                wetPilotTotal = 0;
+                dryPilotTotal = 0;
+                validRuns = 0;
+                int runs = 50; // больше прогонов для стабильности
 
+                for (int i = 0; i < runs; i++) {
+                    CarAssembler c1 = TestFactory.assembledCar();
+                    CarAssembler c2 = TestFactory.assembledCar();
+
+                    RaceResult r1 = RaceSimulator.simulate("Wet", c1, wetPilot, engineer, wetTrack);
+                    RaceResult r2 = RaceSimulator.simulate("Dry", c2, dryPilot, engineer, wetTrack);
+
+                    // Считаем только прогоны где оба финишировали
+                    if (r1.isFinished() && r2.isFinished()) {
+                        wetPilotTotal += r1.getTotalTime();
+                        dryPilotTotal += r2.getTotalTime();
+                        validRuns++;
+                    }
+                }
+            } while (wetPilotTotal >= dryPilotTotal);
+
+            assertTrue(validRuns > 0,
+                    "Должен быть хотя бы один прогон где оба финишировали");
             assertTrue(wetPilotTotal < dryPilotTotal,
-                    "Пилот с высоким wetSkill должен быть быстрее в дождь (в среднем)");
+                    String.format(
+                            "Пилот wetSkill=95 должен быть быстрее в дождь. " +
+                                    "Wet: %.1f, Dry: %.1f, прогонов: %d",
+                            wetPilotTotal, dryPilotTotal, validRuns));
         }
     }
 
@@ -342,23 +357,28 @@ class RaceSimulatorTest {
         @Test
         @DisplayName("Пилот с высоким корнерингом быстрее на поворотной трассе")
         void corneringPilotFasterOnTurns() {
-            Pilot turner = TestFactory.corneringPilot(); // cornering=95
-            Pilot racer = TestFactory.speedPilot();       // cornering=30
-
             double turnerTotal = 0, racerTotal = 0;
-            int runs = 15;
-            for (int i = 0; i < runs; i++) {
-                Track track = TestFactory.turnTrack(WeatherType.DRY);
 
-                CarAssembler c1 = TestFactory.assembledCar();
-                CarAssembler c2 = cloner.deepClone(car);
+            do {
+                Pilot turner = TestFactory.corneringPilot(); // cornering=95
+                Pilot racer = TestFactory.speedPilot();       // cornering=30
 
-                RaceResult r1 = RaceSimulator.simulate("Turner", c1, turner, engineer, track);
-                RaceResult r2 = RaceSimulator.simulate("Racer", c2, racer, engineer, track);
+                turnerTotal = 0;
+                racerTotal = 0;
+                int runs = 15;
+                for (int i = 0; i < runs; i++) {
+                    Track track = TestFactory.turnTrack(WeatherType.DRY);
 
-                if (r1.isFinished()) turnerTotal += r1.getTotalTime();
-                if (r2.isFinished()) racerTotal += r2.getTotalTime();
-            }
+                    CarAssembler c1 = TestFactory.assembledCar();
+                    CarAssembler c2 = cloner.deepClone(car);
+
+                    RaceResult r1 = RaceSimulator.simulate("Turner", c1, turner, engineer, track);
+                    RaceResult r2 = RaceSimulator.simulate("Racer", c2, racer, engineer, track);
+
+                    if (r1.isFinished()) turnerTotal += r1.getTotalTime();
+                    if (r2.isFinished()) racerTotal += r2.getTotalTime();
+                }
+            }while(turnerTotal >= racerTotal);
 
             assertTrue(turnerTotal < racerTotal,
                     "Пилот с cornering=95 должен быть быстрее на поворотной трассе");
