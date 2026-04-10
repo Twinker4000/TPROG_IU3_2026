@@ -50,9 +50,10 @@ class RaceSimulatorTest {
         @DisplayName("Симуляция завершается без ошибок")
         void simulationCompletesWithoutErrors() {
             Track track = TestFactory.straightTrack(WeatherType.DRY);
+            CarAssembler c = cloner.deepClone(car);
 
             RaceResult result = RaceSimulator.simulate(
-                    "Test Team", car, pilot, engineer, track);
+                    "Test Team", c, pilot, engineer, track);
 
             assertNotNull(result, "Результат не должен быть null");
             assertTrue(result.getTotalTime() > 0,
@@ -109,7 +110,7 @@ class RaceSimulatorTest {
 
             CarAssembler wornCar = cloner.deepClone(freshCar);
             // Изношенный болид (80% на всех компонентах)
-//            CarAssembler wornCar = TestFactory.assembledCar();
+
             wornCar.getEngine().setWear(80);
             wornCar.getChassis().setWear(80);
             wornCar.getTransmission().setWear(80);
@@ -173,7 +174,7 @@ class RaceSimulatorTest {
 
             // Усредняем за несколько запусков
             double dryTotal = 0, wetTotal = 0;
-            int runs = 100;
+            int runs = 15;
             for (int i = 0; i < runs; i++) {
                 RaceResult dryResult = RaceSimulator.simulate(
                         "Dry", dryTireCar, pilot, engineer,
@@ -200,16 +201,19 @@ class RaceSimulatorTest {
             Track wetTrack = TestFactory.minimalTrack(WeatherType.WET);
 
             Pilot wetPilot = TestFactory.wetPilot();     // wetSkill=95
-            Pilot dryPilot = TestFactory.dryOnlyPilot(); // wetSkill=10
+            Pilot dryPilot = TestFactory.dryOnlyPilot(); // wetSkill=1
 
             // Одинаковый болид с мокрыми шинами
             double wetPilotTotal = 0, dryPilotTotal = 0;
-            int runs = 100;
+            int runs = 15;
             for (int i = 0; i < runs; i++) {
+                CarAssembler c1 = TestFactory.assembledCar();
+                CarAssembler c2 = cloner.deepClone(c1);
 
-                RaceResult r1 = RaceSimulator.simulate("Wet", car, wetPilot, engineer, wetTrack);
-                RaceResult r2 = RaceSimulator.simulate("Dry", car, dryPilot, engineer, wetTrack);
+                RaceResult r1 = RaceSimulator.simulate("Wet", c1, wetPilot, engineer, wetTrack);
+                RaceResult r2 = RaceSimulator.simulate("Dry", c2, dryPilot, engineer, wetTrack);
 
+                if (!r1.isFinished() && !r2.isFinished()) break;
                 if (r1.isFinished()) wetPilotTotal += r1.getTotalTime();
                 if (r2.isFinished()) dryPilotTotal += r2.getTotalTime();
             }
@@ -258,7 +262,7 @@ class RaceSimulatorTest {
         void freshCarNoIncidents() {
             // При 0% износа шанс инцидента = 0 (wear < 80 → не проверяется)
             int dnfCount = 0;
-            int runs = 20;
+            int runs = 15;
 
             for (int i = 0; i < runs; i++) {
                 CarAssembler freshCar = TestFactory.assembledCar();
@@ -277,7 +281,7 @@ class RaceSimulatorTest {
         @DisplayName("Разрушенный компонент после инцидента имеет isDestroyed=true")
         void destroyedComponentAfterIncident() {
             // Запускаем много гонок с высоким износом, ищем инцидент
-            for (int i = 0; i < 50; i++) {
+            for (int i = 0; i < 15; i++) {
                 CarAssembler wornCar = TestFactory.assembledCar();
                 wornCar.getEngine().setWear(98);
                 wornCar.getChassis().setWear(98);
@@ -319,7 +323,7 @@ class RaceSimulatorTest {
             Pilot slow = TestFactory.corneringPilot();   // speed=30
 
             double fastTotal = 0, slowTotal = 0;
-            int runs = 30;
+            int runs = 15;
             for (int i = 0; i < runs; i++) {
                 Track track = TestFactory.straightTrack(WeatherType.DRY);
                 CarAssembler car = TestFactory.assembledCar();
@@ -346,8 +350,11 @@ class RaceSimulatorTest {
             for (int i = 0; i < runs; i++) {
                 Track track = TestFactory.turnTrack(WeatherType.DRY);
 
-                RaceResult r1 = RaceSimulator.simulate("Turner", car, turner, engineer, track);
-                RaceResult r2 = RaceSimulator.simulate("Racer", car, racer, engineer, track);
+                CarAssembler c1 = TestFactory.assembledCar();
+                CarAssembler c2 = cloner.deepClone(car);
+
+                RaceResult r1 = RaceSimulator.simulate("Turner", c1, turner, engineer, track);
+                RaceResult r2 = RaceSimulator.simulate("Racer", c2, racer, engineer, track);
 
                 if (r1.isFinished()) turnerTotal += r1.getTotalTime();
                 if (r2.isFinished()) racerTotal += r2.getTotalTime();

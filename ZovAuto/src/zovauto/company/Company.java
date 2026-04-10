@@ -69,10 +69,10 @@ public class Company {
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends Component> List<T> getTypedComponents(Class<T> clazz) {
+    public <T extends Component> List<T> getTypedComponents(Class<T> componentClass) {
         List<T> result = new ArrayList<>();
         for (Component c : inventory) {
-            if (clazz.isInstance(c)) {
+            if (componentClass.isInstance(c)) {
                 result.add((T) c);
             }
         }
