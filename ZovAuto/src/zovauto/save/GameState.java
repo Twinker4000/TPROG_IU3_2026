@@ -33,9 +33,6 @@ public class GameState implements Serializable {
     private final List<ArmedCar> armedCars;
     private final List<Weapon> weaponInventory;
 
-    // Трек сессии
-    private final Track selectedTrack;
-
     // Survival (null если нет активной)
     private final SurvivalRace survivalRace;
 
@@ -50,7 +47,6 @@ public class GameState implements Serializable {
         this.racesCompleted   = b.racesCompleted;
         this.armedCars        = new ArrayList<>(b.armedCars);
         this.weaponInventory  = new ArrayList<>(b.weaponInventory);
-        this.selectedTrack    = b.selectedTrack;
         this.survivalRace     = b.survivalRace;
     }
 
@@ -66,7 +62,6 @@ public class GameState implements Serializable {
     public int getRacesCompleted()             { return racesCompleted; }
     public List<ArmedCar> getArmedCars()       { return armedCars; }
     public List<Weapon> getWeaponInventory()   { return weaponInventory; }
-    public Track getSelectedTrack()            { return selectedTrack; }
     public SurvivalRace getSurvivalRace()      { return survivalRace; }
 
     public SaveSlot toSlot(String fileName) {
@@ -86,7 +81,6 @@ public class GameState implements Serializable {
         private int racesCompleted;
         private List<ArmedCar> armedCars          = new ArrayList<>();
         private List<Weapon> weaponInventory       = new ArrayList<>();
-        private Track selectedTrack;
         private SurvivalRace survivalRace;
 
         public Builder playerName(String v)              { playerName = v; return this; }
@@ -98,7 +92,6 @@ public class GameState implements Serializable {
         public Builder racesCompleted(int v)             { racesCompleted = v; return this; }
         public Builder armedCars(List<ArmedCar> v)       { armedCars = v; return this; }
         public Builder weaponInventory(List<Weapon> v)   { weaponInventory = v; return this; }
-        public Builder selectedTrack(Track v)            { selectedTrack = v; return this; }
         public Builder survivalRace(SurvivalRace v)      { survivalRace = v; return this; }
 
         public GameState build() { return new GameState(this); }

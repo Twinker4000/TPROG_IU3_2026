@@ -15,8 +15,8 @@ public class SaveManager {
 
     public void saveManual(GameState state, String slotDisplayName) {
         String fileName = sanitize(state.getPlayerName())
-                + "_manual_" + state.getSavedAt().toEpochSecond(
-                java.time.ZoneOffset.UTC)
+                + "_manual_"
+                + state.getSavedAt().toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
                 + EXTENSION;
         writeState(state, fileName);
     }
@@ -94,6 +94,9 @@ public class SaveManager {
     }
 
     private GameState readState(Path file) {
+        // Файл не существует — это нормально, не печатаем ошибку
+        if (!Files.exists(file)) return null;
+
         try (ObjectInputStream ois = new ObjectInputStream(
                 new FileInputStream(file.toFile()))) {
             return (GameState) ois.readObject();

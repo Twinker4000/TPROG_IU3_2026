@@ -98,6 +98,11 @@ public class GameUI {
         }
     }
 
+    public String readOptionalString(String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine().trim();
+    }
+
     // ======================= БАЗОВЫЙ ВЫВОД =======================
 
     public <T> void printNumbered(List<T> items) {
@@ -150,9 +155,8 @@ public class GameUI {
         System.out.println("До встречи на трассе!");
     }
 
-    public void printSessionInfo(String playerName, Track track) {
-        System.out.printf("%n  Игрок: %s | Трек сессии: %s%n",
-                playerName, track != null ? track.getName() : "не выбран");
+    public void printSessionInfo(String playerName) {
+        System.out.printf("%n  Игрок: %s%n", playerName);
     }
 
     // ======================= ГЛАВНОЕ МЕНЮ =======================
@@ -208,12 +212,13 @@ public class GameUI {
 
     // ======================= РЕДАКТОР ТРЕКОВ =======================
 
-    public void printTrackEditorMenu(int trackCount) {
-        System.out.printf("  Пользовательских треков: %d%n", trackCount);
-        System.out.println("  1) Создать трек");
-        System.out.println("  2) Редактировать трек");
-        System.out.println("  3) Удалить трек");
-        System.out.println("  4) Просмотреть трек");
+    public void printTrackEditorMenu(int trackCount, int minTracks) {
+        System.out.printf("  Треков в списке: %d (минимум %d)%n", trackCount, minTracks);
+        System.out.println("  1) Создать трек вручную");
+        System.out.println("  2) Сгенерировать случайный трек");
+        System.out.println("  3) Редактировать трек");
+        System.out.println("  4) Удалить трек");
+        System.out.println("  5) Просмотреть трек");
         System.out.println("  0) Назад");
     }
 

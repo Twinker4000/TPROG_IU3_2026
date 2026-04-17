@@ -24,18 +24,39 @@ public class TrackEditorMenu {
     public void run() {
         while (true) {
             ui.printHeader("РЕДАКТОР ТРЕКОВ");
-            ui.printTrackEditorMenu(editor.getAllTracks().size());
-            switch (ui.readInt("Выбор: ", 0, 4)) {
+
+            boolean belowMin = editor.getAllTracks().size() < editor.getMinTracks();
+            if (belowMin) {
+                ui.printError("Треков недостаточно! Нужно минимум "
+                        + editor.getMinTracks()
+                        + ", сейчас: " + editor.getAllTracks().size()
+                        + ". Добавьте треки перед выходом.");
+            }
+
+            ui.printTrackEditorMenu(editor.getAllTracks().size(), editor.getMinTracks());
+
+            int max = 5;
+            int choice = ui.readInt("Выбор: ", 0, max);
+
+            // Запрещаем выход если треков меньше минимума
+            if (choice == 0 && belowMin) {
+                ui.printError("Нельзя выйти — добавьте ещё треков (минимум "
+                        + editor.getMinTracks() + ").");
+                continue;
+            }
+
+            switch (choice) {
                 case 0 -> { return; }
                 case 1 -> handleCreateTrack();
-                case 2 -> handleEditTrack();
-                case 3 -> handleDeleteTrack();
-                case 4 -> handleViewTrack();
+                case 2 -> handleGenerateRandom();
+                case 3 -> handleEditTrack();
+                case 4 -> handleDeleteTrack();
+                case 5 -> handleViewTrack();
             }
         }
     }
 
-    // ======================= СОЗДАНИЕ =======================
+    // ======================= СОЗДАНИЕ ВРУЧНУЮ =======================
 
     private void handleCreateTrack() {
         ui.printHeader("СОЗДАТЬ ТРЕК");
@@ -61,6 +82,14 @@ public class TrackEditorMenu {
         ui.printTrackCreated(track);
     }
 
+    // ======================= ГЕНЕРАЦИЯ СЛУЧАЙНОГО =======================
+
+    private void handleGenerateRandom() {
+        Track track = editor.generateRandomTrack();
+        ui.printSuccess("Случайный трек добавлен в список:");
+        ui.printTrack(track);
+    }
+
     // ======================= РЕДАКТИРОВАНИЕ =======================
 
     private void handleEditTrack() {
@@ -72,7 +101,7 @@ public class TrackEditorMenu {
 
         ui.printTrack(original);
 
-        String name = ui.readNonBlankString(
+        String name = ui.readOptionalString(
                 "Новое название (Enter — оставить '" + original.getName() + "'): ");
         if (name.isBlank()) name = original.getName();
 
@@ -112,8 +141,13 @@ public class TrackEditorMenu {
 
         ui.printTrack(track);
         if (ui.confirm("Удалить этот трек?")) {
-            editor.deleteTrack(track);
-            ui.printSuccess("Трек удалён.");
+            boolean deleted = editor.deleteTrack(track);
+            if (deleted) {
+                ui.printSuccess("Трек удалён.");
+            } else {
+                ui.printError("Нельзя удалить: в списке должно быть минимум "
+                        + editor.getMinTracks() + " трека.");
+            }
         } else {
             ui.printCancelled("Удаление");
         }
@@ -131,10 +165,6 @@ public class TrackEditorMenu {
 
     // ======================= ПОСТРОИТЕЛЬ СЕКЦИЙ =======================
 
-    /**
-     * Интерактивное создание секций.
-     * Возвращает null если пользователь отменил.
-     */
     private List<TrackSection> buildSections() {
         List<TrackSection> sections = new ArrayList<>();
         ui.println("\n  Добавляйте секции (минимум 1, максимум 20).");

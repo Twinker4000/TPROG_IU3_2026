@@ -50,7 +50,6 @@ public class GameMenu {
 
     // Сессия
     private final String playerName;
-    private final Track selectedTrack;
 
     // Оружие и вооружённые болиды
     private final List<ArmedCar> armedCars;
@@ -72,7 +71,6 @@ public class GameMenu {
         this.scanner         = scanner;
         this.ui              = new GameUI(scanner);
         this.playerName      = session.getPlayerName();
-        this.selectedTrack   = session.getSelectedTrack();
         this.armedCars       = new ArrayList<>(session.getArmedCars());
         this.weaponInventory = new ArrayList<>(session.getWeaponInventory());
         this.racesCompleted  = session.getRacesCompleted();
@@ -102,7 +100,6 @@ public class GameMenu {
                                      SaveManager saveManager, TrackEditor trackEditor) {
         GameSession session = new GameSession.Builder()
                 .playerName(state.getPlayerName())
-                .selectedTrack(state.getSelectedTrack())
                 .armedCars(state.getArmedCars())
                 .weaponInventory(state.getWeaponInventory())
                 .racesCompleted(state.getRacesCompleted())
@@ -145,7 +142,7 @@ public class GameMenu {
 
     public void start() {
         ui.printWelcome();
-        ui.printSessionInfo(playerName, selectedTrack);
+        ui.println("  Игрок: " + playerName);
 
         if (activeSurvivalRace != null) {
             if (ui.confirm("Продолжить незавершённую игру на выживание?")) {
@@ -193,6 +190,11 @@ public class GameMenu {
         List<String> reasons = raceService.getNotReadyReasons(player);
         if (!reasons.isEmpty()) { ui.printNotReadyReasons(reasons); return; }
 
+        // Выбор трека из общего списка
+        Track track = ui.selectFromList("Выберите трек:", trackEditor.getAllTracks());
+        if (track == null) return;
+        ui.printTrack(track);
+
         CarAssembler car = selectReadyCar();
         if (car == null) return;
 
@@ -213,13 +215,12 @@ public class GameMenu {
 
         if (!confirmWornComponents(car)) return;
 
-        ui.printTrack(selectedTrack);
         raceService.prepareBots(bots, componentMarket, pilotSchool, engineerSchool);
 
         List<RaceEntry> entries = raceService.buildEntries(player, car, pilot, engineer, bots);
         ui.printRaceStart();
 
-        List<RaceResult> results = raceService.runRace(entries, selectedTrack);
+        List<RaceResult> results = raceService.runRace(entries, track);
         ui.printRaceResults(results);
 
         List<PrizeRecord> prizes = raceService.distributePrizes(results, player, bots);
@@ -927,7 +928,6 @@ public class GameMenu {
                 .racesCompleted(racesCompleted)
                 .armedCars(new ArrayList<>(armedCars))
                 .weaponInventory(new ArrayList<>(weaponInventory))
-                .selectedTrack(selectedTrack)
                 .survivalRace(activeSurvivalRace)
                 .build();
     }

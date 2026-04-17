@@ -11,13 +11,12 @@ import java.util.List;
 public class TrackStorage {
 
     private static final Path TRACKS_FILE = Path.of("tracks", "custom_tracks.dat");
+    private static final int MIN_TRACKS = 3;
     private final List<Track> tracks;
 
     public TrackStorage() {
         this.tracks = new ArrayList<>(load());
     }
-
-    // ======================= CRUD =======================
 
     public void addTrack(Track track) {
         tracks.add(track);
@@ -32,9 +31,11 @@ public class TrackStorage {
         }
     }
 
-    public void deleteTrack(Track track) {
+    public boolean deleteTrack(Track track) {
+        if (tracks.size() <= MIN_TRACKS) return false;
         tracks.remove(track);
         save();
+        return true;
     }
 
     public List<Track> getTracks() {
@@ -45,7 +46,7 @@ public class TrackStorage {
         return tracks.isEmpty();
     }
 
-    // ======================= СЕРИАЛИЗАЦИЯ =======================
+    public int getMinTracks() { return MIN_TRACKS; }
 
     @SuppressWarnings("unchecked")
     private List<Track> load() {

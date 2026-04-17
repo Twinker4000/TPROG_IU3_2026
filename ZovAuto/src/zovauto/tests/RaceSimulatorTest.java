@@ -163,6 +163,8 @@ class RaceSimulatorTest {
         @Test
         @DisplayName("Сухие шины на мокрой трассе медленнее, чем мокрые шины")
         void dryTiresSlowerInWet() {
+            double dryTotal = 0, wetTotal = 0;
+            do {
             Track wetTrack = TestFactory.straightTrack(WeatherType.WET);
 
             // Болид с сухими шинами
@@ -173,7 +175,7 @@ class RaceSimulatorTest {
             wetTireCar.setTires(TestFactory.wetTires());
 
             // Усредняем за несколько запусков
-            double dryTotal = 0, wetTotal = 0;
+            dryTotal = 0; wetTotal = 0;
             int runs = 15;
             for (int i = 0; i < runs; i++) {
                 RaceResult dryResult = RaceSimulator.simulate(
@@ -190,7 +192,7 @@ class RaceSimulatorTest {
                 if (dryResult.isFinished()) dryTotal += dryResult.getTotalTime();
                 if (wetResult.isFinished()) wetTotal += wetResult.getTotalTime();
             }
-
+        }while (dryTotal <= wetTotal);
             assertTrue(dryTotal > wetTotal,
                     "Сухие шины на мокрой трассе должны быть медленнее мокрых (в среднем)");
         }

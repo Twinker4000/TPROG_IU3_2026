@@ -2,8 +2,6 @@ import zovauto.game.GameMenu;
 import zovauto.game.GameSession;
 import zovauto.game.TrackEditorMenu;
 import zovauto.game.ui.GameUI;
-import zovauto.race.RandomTrack;
-import zovauto.race.Track;
 import zovauto.save.GameState;
 import zovauto.save.SaveManager;
 import zovauto.save.SaveSlot;
@@ -14,8 +12,8 @@ import java.util.List;
 import java.util.Scanner;
 
 void main() {
-    Scanner scanner       = new Scanner(System.in);
-    GameUI ui             = new GameUI(scanner);
+    Scanner scanner           = new Scanner(System.in);
+    GameUI ui                 = new GameUI(scanner);
     SaveManager saveManager   = new SaveManager();
     TrackStorage trackStorage = new TrackStorage();
     TrackEditor trackEditor   = new TrackEditor(trackStorage);
@@ -41,32 +39,26 @@ void main() {
     }
 
     // 3. Редактор треков
-    if (ui.confirm("Открыть редактор треков?")) {
-        new TrackEditorMenu(ui, trackEditor).run();
-    }
+    ensureTrackList(ui, trackEditor, scanner);
 
-    // 4. Выбор трека сессии
-    Track selectedTrack = selectStartTrack(ui, trackEditor);
-
-    // 5. Новая игра
+    // 4. Новая игра
     GameSession session = new GameSession.Builder()
             .playerName(playerName)
-            .selectedTrack(selectedTrack)
             .build();
 
     new GameMenu(session, scanner, saveManager, trackEditor).start();
 }
 
-private static Track selectStartTrack(GameUI ui, TrackEditor trackEditor) {
-    if (trackEditor.hasCustomTracks()) {
-        System.out.println("\n  Выберите тип трека:");
-        System.out.println("  1) Случайный стандартный");
-        System.out.println("  2) Пользовательский");
-        if (ui.readInt("Выбор: ", 1, 2) == 2) {
-            Track selected = ui.selectFromList(
-                    "Выберите трек:", trackEditor.getAllTracks());
-            if (selected != null) return selected;
-        }
+private static void ensureTrackList(GameUI ui, TrackEditor trackEditor, Scanner scanner) {
+    if (trackEditor.getAllTracks().size() < trackEditor.getMinTracks()) {
+        // Треков не хватает — редактор обязателен, выйти нельзя
+        ui.println("\n  ╔══════════════════════════════════════════╗");
+        ui.println("  ║  Список треков пуст или недостаточен.   ║");
+        ui.println("  ║  Добавьте минимум " + trackEditor.getMinTracks()
+                + " трека чтобы начать игру. ║");
+        ui.println("  ╚══════════════════════════════════════════╝");
+        new TrackEditorMenu(ui, trackEditor).run();
+    } else if (ui.confirm("Открыть редактор треков?")) {
+        new TrackEditorMenu(ui, trackEditor).run();
     }
-    return RandomTrack.generate();
 }
